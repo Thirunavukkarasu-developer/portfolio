@@ -1,0 +1,11 @@
+name = "blog-engagement"
+main = "src/index.ts"
+compatibility_date = "2024-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "blog-engagement"
+database_id = "253b3299-c4fd-4ee6-a7c3-f210d7d77854" # Run: npx wrangler d1 create blog-engagement — then paste the ID here
+
+[vars]
+ALLOWED_ORIGIN = "https://thiruna.com"

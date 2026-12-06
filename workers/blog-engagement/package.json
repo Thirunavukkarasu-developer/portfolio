@@ -1,0 +1,16 @@
+{
+  "name": "blog-engagement",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create blog-engagement",
+    "db:migrate": "wrangler d1 execute blog-engagement --remote --file=./schema.sql",
+    "db:migrate:local": "wrangler d1 execute blog-engagement --local --file=./schema.sql"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.0.0",
+    "wrangler": "^3.114.17"
+  }
+}

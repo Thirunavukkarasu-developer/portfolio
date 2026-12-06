@@ -1,0 +1,136 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ArchitectureDiagram from "../../components/ArchitectureDiagram.astro";
+import { caseStudies, type Project } from "../../data/portfolio";
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return caseStudies.map((project, i) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      next: caseStudies[(i + 1) % caseStudies.length],
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  next: Project;
+}
+
+const { project, next } = Astro.props;
+const cs = project.caseStudy!;
+const title = `${project.title}: Case Study & Architecture | Thiruna`;
+const description = `${project.description} System design, request flow and key engineering decisions.`;
+const meta = [project.company, project.category, project.period].filter(Boolean);
+---
+
+<Layout title={title} description={description}>
+  <article class="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 py-10">
+    <a href="/projects" class="inline-flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+      <span aria-hidden="true">←</span> All projects
+    </a>
+
+    <!-- Header -->
+    <header class="mt-6 mb-12 animate-fade-in-up">
+      <p class="font-mono text-xs uppercase tracking-widest text-blue-600 dark:text-blue-400">
+        {meta.join(" · ")}
+      </p>
+      <h1 class="mt-3 text-3xl md:text-5xl font-bold tracking-tight text-gray-900 dark:text-white">
+        {project.title}
+      </h1>
+      <p class="mt-5 text-lg text-gray-600 dark:text-gray-300 max-w-3xl leading-relaxed">
+        {project.description}
+      </p>
+      <div class="mt-6 flex flex-wrap gap-2">
+        {project.tags.map((tag) => (
+          <span class="rounded-full border border-gray-300 dark:border-slate-600 px-3 py-1 text-xs font-medium text-gray-700 dark:text-gray-300">{tag}</span>
+        ))}
+      </div>
+    </header>
+
+    <!-- Problem / Role -->
+    <section class="grid md:grid-cols-2 gap-4 mb-16">
+      <div class="rounded-2xl border border-gray-200 dark:border-slate-700 p-6">
+        <h2 class="font-mono text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400">The problem</h2>
+        <p class="mt-3 text-gray-800 dark:text-gray-200 leading-relaxed">{cs.problem}</p>
+      </div>
+      <div class="rounded-2xl border border-gray-200 dark:border-slate-700 p-6">
+        <h2 class="font-mono text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400">My role</h2>
+        <p class="mt-3 text-gray-800 dark:text-gray-200 leading-relaxed">{cs.role}</p>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white">System architecture</h2>
+      <p class="mt-2 mb-6 text-gray-600 dark:text-gray-400">How the pieces connect, read left to right (top to bottom on mobile).</p>
+      <ArchitectureDiagram layers={cs.layers} />
+    </section>
+
+    <!-- Flows -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">How it flows</h2>
+      <div class:list={["grid gap-6", cs.flows.length > 1 && "lg:grid-cols-2"]}>
+        {cs.flows.map((flow) => (
+          <div class="rounded-2xl border border-gray-200 dark:border-slate-700 p-6">
+            <h3 class="font-semibold text-gray-900 dark:text-white mb-5">{flow.title}</h3>
+            <ol class="relative space-y-5">
+              {flow.steps.map((step, i) => (
+                <li class="relative flex gap-4">
+                  {i < flow.steps.length - 1 && (
+                    <span class="absolute left-[13px] top-8 bottom-[-1.25rem] w-px bg-gray-200 dark:bg-slate-700" aria-hidden="true"></span>
+                  )}
+                  <span class="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white font-mono text-xs font-bold">{i + 1}</span>
+                  <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed pt-1">{step}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Decisions -->
+    <section class="mb-16">
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Key design decisions</h2>
+      <div class="grid md:grid-cols-2 gap-4">
+        {cs.decisions.map((d) => (
+          <div class="rounded-2xl bg-gray-50 dark:bg-slate-800/60 p-6">
+            <h3 class="font-semibold text-gray-900 dark:text-white">{d.title}</h3>
+            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{d.why}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Highlights -->
+    {project.highlights && (
+      <section class="mb-16">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">What I shipped</h2>
+        <ul class="space-y-3">
+          {project.highlights.map((h) => (
+            <li class="flex gap-3 text-gray-700 dark:text-gray-300">
+              <svg class="mt-1 h-4 w-4 shrink-0 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7" /></svg>
+              <span>{h}</span>
+            </li>
+          ))}
+        </ul>
+        {project.company && (
+          <p class="mt-6 text-xs text-gray-500 dark:text-gray-500">This is client work, so the source code is private. The diagrams are simplified and show no confidential details.</p>
+        )}
+      </section>
+    )}
+
+    <!-- Next -->
+    <nav class="flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between border-t border-gray-200 dark:border-slate-700 pt-8">
+      <a href={`/projects/${next.slug}`} class="group">
+        <span class="font-mono text-xs uppercase tracking-widest text-gray-500">Next case study</span>
+        <span class="block text-lg font-semibold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{next.title} →</span>
+      </a>
+      <a href="/contact" class="btn-primary inline-flex items-center gap-2 self-start">Discuss a similar project</a>
+    </nav>
+  </article>
+</Layout>

@@ -1,0 +1,68 @@
+---
+import type { ArchLayer, NodeKind } from "../data/portfolio";
+
+interface Props {
+  layers: ArchLayer[];
+  compact?: boolean;
+}
+
+const { layers, compact = false } = Astro.props;
+
+const kindStyle: Record<NodeKind, string> = {
+  client: "border-l-blue-500 bg-blue-50/70 dark:bg-blue-500/10",
+  service: "border-l-violet-500 bg-violet-50/70 dark:bg-violet-500/10",
+  data: "border-l-emerald-500 bg-emerald-50/70 dark:bg-emerald-500/10",
+  external: "border-l-amber-500 bg-amber-50/70 dark:bg-amber-500/10",
+  device: "border-l-slate-500 bg-slate-100/80 dark:bg-slate-500/15",
+};
+
+const legend: { kind: NodeKind; label: string; dot: string }[] = [
+  { kind: "client", label: "Client / app", dot: "bg-blue-500" },
+  { kind: "service", label: "Service", dot: "bg-violet-500" },
+  { kind: "data", label: "Data / cache", dot: "bg-emerald-500" },
+  { kind: "external", label: "Third-party", dot: "bg-amber-500" },
+  { kind: "device", label: "Device", dot: "bg-slate-500" },
+];
+const usedKinds = new Set(layers.flatMap((l) => l.nodes.map((n) => n.kind)));
+---
+
+<figure class="arch rounded-2xl border border-gray-200 dark:border-slate-700 bg-gray-50/60 dark:bg-slate-800/40 p-4 sm:p-6">
+  <div class="flex flex-col md:flex-row md:items-stretch gap-2 md:gap-0">
+    {layers.map((layer, i) => (
+      <>
+        <div class="flex-1 min-w-0">
+          <p class="font-mono text-[11px] uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-2">
+            {layer.name}
+          </p>
+          <ul class="space-y-2">
+            {layer.nodes.map((node) => (
+              <li class={`rounded-lg border border-gray-200 dark:border-slate-700 border-l-4 px-3 py-2 ${kindStyle[node.kind]}`}>
+                <p class="text-sm font-semibold text-gray-900 dark:text-white leading-snug">{node.label}</p>
+                {!compact && node.detail && (
+                  <p class="text-xs text-gray-600 dark:text-gray-400 leading-snug mt-0.5">{node.detail}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+        {i < layers.length - 1 && (
+          <div class="flex items-center justify-center md:px-2 py-1 md:py-0 md:pt-6 text-gray-400 dark:text-slate-500" aria-hidden="true">
+            <svg class="w-5 h-5 rotate-90 md:rotate-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-5-5 5 5-5 5" />
+            </svg>
+          </div>
+        )}
+      </>
+    ))}
+  </div>
+
+  {!compact && (
+    <figcaption class="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+      {legend.filter((l) => usedKinds.has(l.kind)).map((l) => (
+        <span class="inline-flex items-center gap-1.5">
+          <span class={`h-2 w-2 rounded-full ${l.dot}`}></span>{l.label}
+        </span>
+      ))}
+    </figcaption>
+  )}
+</figure>

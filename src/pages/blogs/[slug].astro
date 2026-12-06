@@ -1,5 +1,5 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, render } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import ViewCount from "../../components/blog/ViewCount";
 import ClapButton from "../../components/blog/ClapButton";
@@ -11,7 +11,7 @@ const GISCUS_REPO_ID = import.meta.env.PUBLIC_GISCUS_REPO_ID || "";
 const GISCUS_CATEGORY_ID = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID || "";
 
 const { post } = Astro.props;
-const { Content } = await post.render();
+const { Content } = await render(post);
 
 export const prerender = true;
 
@@ -22,7 +22,7 @@ export async function getStaticPaths() {
 
   return posts.map((post) => {
     return {
-      params: { slug: post.slug },
+      params: { slug: post.id },
       props: { post },
     };
   });
@@ -65,7 +65,7 @@ const popularTags = post.data.popularTags?.split(",");
                     }).format(post.data.publishedDate)}
                 </time>
                 <span class="text-gray-300 dark:text-gray-600">·</span>
-                <ViewCount client:load slug={post.slug} apiBase={API_BASE} />
+                <ViewCount client:load slug={post.id} apiBase={API_BASE} />
                 {popularTags?.map((tag: string) => (
                     <span class="rounded-full bg-blue-50 dark:bg-blue-900/30 px-3 py-1 text-xs font-medium text-blue-700 dark:text-blue-300 border border-blue-100 dark:border-blue-800">
                         {tag.trim()}
@@ -147,7 +147,7 @@ const popularTags = post.data.popularTags?.split(",");
 
         <!-- Clap Section -->
         <div class="mt-10 flex justify-center animate-fade-in-up delay-200">
-            <ClapButton client:load slug={post.slug} apiBase={API_BASE} />
+            <ClapButton client:load slug={post.id} apiBase={API_BASE} />
         </div>
 
         <!-- Article Footer -->
@@ -158,7 +158,7 @@ const popularTags = post.data.popularTags?.split(",");
                     <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">Share this article</p>
                     <div class="flex items-center gap-3">
                         <a 
-                            href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.data.title)}&url=${encodeURIComponent(`https://thiruna.com/blogs/${post.slug}`)}`}
+                            href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.data.title)}&url=${encodeURIComponent(`https://thiruna.com/blogs/${post.id}`)}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             class="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-300"
@@ -169,7 +169,7 @@ const popularTags = post.data.popularTags?.split(",");
                             </svg>
                         </a>
                         <a 
-                            href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`https://thiruna.com/blogs/${post.slug}`)}`}
+                            href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`https://thiruna.com/blogs/${post.id}`)}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             class="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all duration-300"
@@ -210,7 +210,7 @@ const popularTags = post.data.popularTags?.split(",");
                 repo={GISCUS_REPO}
                 repoId={GISCUS_REPO_ID}
                 categoryId={GISCUS_CATEGORY_ID}
-                term={post.slug}
+                term={post.id}
             />
         )}
     </article>
