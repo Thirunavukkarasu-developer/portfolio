@@ -15,7 +15,7 @@ export async function GET() {
   // Get blog posts
   const posts = await getCollection('blogs', ({ data }) => !data.draft);
   const blogPages = posts.map(post => ({
-    url: `/blogs/${post.slug}/`,
+    url: `/blogs/${post.id}/`,
     lastmod: post.data.publishedDate.toISOString(),
   }));
 
