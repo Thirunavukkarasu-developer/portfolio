@@ -3,60 +3,38 @@ import Layout from "../layouts/Layout.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import { projects } from "../data/portfolio";
 
-const title = "Projects | Thiruna";
-const description = "Web, mobile and backend projects: React Native POS and delivery apps with Stripe M2, a multi-tenant Node.js backend, an Angular 17 SSR storefront, and more.";
+const title = "Projects & Case Studies | Thiruna";
+const description = "Case studies with system architecture and request flows: React Native POS and delivery apps with Stripe M2, a multi-tenant Node.js backend, an Angular 17 SSR storefront, and more.";
 
-const professional = projects.filter((p) => p.company === "Kliotech");
-const other = projects.filter((p) => p.company !== "Kliotech");
+const caseStudies = projects.filter((p) => p.caseStudy);
+const other = projects.filter((p) => !p.caseStudy);
 ---
 
 <Layout title={title} description={description}>
     <section id="projects" class="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 py-10">
-        <!-- Header -->
-        <div class="mb-10 animate-fade-in-up">
-            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-                My <span class="gradient-text">Projects</span>
+        <div class="mb-12 animate-fade-in-up">
+            <h1 class="text-3xl md:text-5xl font-bold tracking-tight text-gray-900 dark:text-white mb-4">
+                Projects & <span class="gradient-text">case studies</span>
             </h1>
-            <p class="text-gray-600 dark:text-gray-400 max-w-2xl">
-                Production web, mobile and backend products I've built: payments, logistics, messaging and e-commerce.
+            <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl">
+                Production web, mobile and backend systems. Each case study covers the problem, the architecture, how requests flow, and the trade-offs I made.
             </p>
         </div>
 
-        <!-- Professional work -->
-        <div class="mb-6 animate-fade-in-up">
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white">Professional work at Kliotech</h2>
-            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Client products I built and maintained. The code is private, so these are summaries.</p>
-        </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 mb-16">
-            {professional.map((project) => (
-                <ProjectCard project={project} showHighlights />
-            ))}
+        <h2 class="font-mono text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-4">Case studies</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
+            {caseStudies.map((project) => <ProjectCard project={project} />)}
         </div>
 
-        <!-- Other projects -->
-        <div class="mb-6 animate-fade-in-up">
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white">Other projects</h2>
-        </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
-            {other.map((project) => (
-                <ProjectCard project={project} />
-            ))}
+        <h2 class="font-mono text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-4">Earlier projects</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {other.map((project) => <ProjectCard project={project} />)}
         </div>
 
-        <!-- CTA Section -->
-        <div class="mt-12 text-center animate-fade-in-up delay-500">
-            <p class="text-gray-600 dark:text-gray-400 mb-4">
-                Interested in collaborating on a project?
-            </p>
-            <a 
-                href="/contact"
-                class="btn-primary inline-flex items-center gap-2"
-            >
-                Let's work together
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                </svg>
-            </a>
+        <div class="mt-16 rounded-2xl border border-gray-200 dark:border-slate-700 p-8 text-center animate-fade-in-up">
+            <p class="text-lg font-semibold text-gray-900 dark:text-white">Building something similar?</p>
+            <p class="mt-1 text-gray-600 dark:text-gray-400 mb-5">I can help with payments, multi-tenant backends, mobile apps or SSR performance.</p>
+            <a href="/contact" class="btn-primary inline-flex items-center gap-2">Let's talk</a>
         </div>
     </section>
 </Layout>

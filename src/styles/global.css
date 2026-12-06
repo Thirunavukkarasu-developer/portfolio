@@ -5,6 +5,11 @@
 /* Enable class-based dark mode for TailwindCSS v4 */
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+    --font-sans: "Roboto", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 /* ===== CSS Variables for Theming ===== */
 :root {
     /* Primary colors - Clean blue theme */
