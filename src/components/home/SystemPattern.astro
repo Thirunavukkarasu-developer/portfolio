@@ -1,21 +1,19 @@
 ---
 // Home page background: a dot grid with "wires" that run out from behind the
-// proof panel and carry small request pulses. Purely decorative.
+// hero demo and carry small request pulses. Purely decorative.
 //
 // Geometry: the dot grid and the SVG share one origin (horizontal centre, top)
 // and a 24px cell. Keep wire coordinates at x = 24n and y = 24n + 12 so they
 // land exactly on dots.
 const wires = [
-  // From the bottom of the proof panel, out to the right edge
-  { d: "M168 492 V672 Q168 684 180 684 H1920", delay: "0s" },
-  { d: "M264 492 V624 Q264 636 276 636 H1920", delay: "-3.2s" },
-  { d: "M360 492 V576 Q360 588 372 588 H612 Q624 588 624 576 V360 Q624 348 636 348 H1920", delay: "-5.5s" },
-  // From the side of the panel
-  { d: "M432 204 H564 Q576 204 576 192 V144 Q576 132 588 132 H1920", delay: "-1.6s" },
+  // From behind the hero demo, out to the right edge
+  { d: "M360 228 H684 Q696 228 696 216 V120 Q696 108 708 108 H1920", delay: "0s" },
+  { d: "M360 396 H1920", delay: "-3.2s" },
+  { d: "M360 588 H684 Q696 588 696 600 V648 Q696 660 708 660 H1920", delay: "-5.5s" },
   // Left margin, stops short of the headline
   { d: "M-528 396 H-588 Q-600 396 -600 384 V288 Q-600 276 -612 276 H-1920", delay: "-4.3s" },
 ];
-const nodes = [[168, 588], [264, 636], [624, 468], [576, 168], [-528, 396], [-600, 324]];
+const nodes = [[696, 168], [696, 396], [696, 624], [-528, 396], [-600, 324]];
 ---
 
 <div class="system-pattern" aria-hidden="true" data-system-pattern>
@@ -109,7 +107,7 @@ const nodes = [[168, 588], [264, 636], [624, 468], [576, 168], [-528, 396], [-60
     }
   }
 
-  /* Below lg the proof panel stacks under the text, so wires have no anchor. */
+  /* Below lg the hero demo stacks under the text, so wires have no anchor. */
   @media (min-width: 64rem) {
     .system-wires {
       display: block;

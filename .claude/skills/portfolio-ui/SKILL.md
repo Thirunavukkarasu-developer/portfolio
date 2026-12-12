@@ -23,6 +23,8 @@ Portfolio of a senior full stack developer. Audience: recruiters and clients dec
 | All facts: profile, projects, experience, skills | `src/data/portfolio.ts` (also feeds the resume) |
 | Colour tokens, buttons, shared interactions | `src/styles/global.css` |
 | Home section order | `src/components/home/Home.astro` |
+| Hero: headline, work summary | `src/components/home/HeroSection.astro` |
+| Hero: 3D checkout demo | `src/components/home/HeroDemo.astro` |
 | Home background pattern | `src/components/home/SystemPattern.astro` |
 | Playable architecture diagram | `src/components/SystemExplorer.astro` (player), `ArchitectureDiagram.astro` (boxes) |
 | Project card (home and /projects) | `src/components/ProjectCard.astro` |
@@ -39,16 +41,25 @@ Never invent metrics, clients or dates. Take facts from `portfolio.ts`; ask when
 
 - **Colour:** one accent, blue (`blue-600` light, `blue-400` dark), on neutrals. Green is only for the availability badge. Use `slate` for dark borders and surfaces.
 - **Both themes:** every colour needs a dark value. Dark mode is the `.dark` class on `<html>`.
-- **Type:** Roboto; Roboto Mono only for small metadata. One blue phrase (`.gradient-text`) in a page's `h1`; section `h2`s stay a single colour, in sentence case.
+- **Type:** Host Grotesk (`--font-display`) for `h1`, `h2` and large numbers; Roboto for everything else; Roboto Mono only for small metadata. The resume stays all Roboto to match its PDF. One blue phrase (`.gradient-text`) in a page's `h1`; section `h2`s stay a single colour, in sentence case.
 - **Layout:** `max-w-5xl mx-auto px-5 sm:px-6 lg:px-8`. Sections are `space-y-24 md:space-y-28` apart. Cards `rounded-2xl`, buttons `rounded-lg`.
 - **Not everything is a card:** projects are cards, writing is a ruled list, contact is one panel.
 - **Buttons:** `.btn-primary` (one per view) and `.btn-secondary`. Don't rebuild them from utilities.
+
+## Hero
+
+The headline made into an object: "production apps, plus the backends behind them". A working checkout screen sits in front, with the API and database stacked behind it in 3D. Headline and demo tell one story, so change them together.
+
+- On load the phone opens into its layers. Hovering "the backends behind them" pulls them further apart. Paying sends a request back through each layer, which logs a line.
+- The shop, prices and log lines are invented and marked "Demo". Keep it that way; never show client data.
+- Layout is driven by `--w`, `--gap` and `--depth` on `.scene`, set per breakpoint. After changing them, check 360, 390, 768, 1024, 1280 and 1440px: the database layer must not be cut off at rest.
+- The stack turns toward the pointer but holds still while the pointer is on the demo, so buttons don't move under it.
 
 ## Background pattern
 
 - Home only: the full pattern behind the hero, and `.dot-surface` as a quiet echo in the contact panel. Other pages stay plain.
 - Dots and wires share a 24px grid. Wire coordinates are measured from the horizontal centre: `x = 24n`, `y = 24n + 12`.
-- Wires start behind the opaque "Recent work" panel and show from `lg` up. If that panel moves or changes size, check they still emerge from its edges.
+- Wires start behind the hero demo and show from `lg` up. If the demo moves or changes size, check they still emerge from behind it.
 - Colours are the `--pattern-*` tokens. Keep dots fainter behind text.
 
 ## System explorer
@@ -71,6 +82,7 @@ Each one should give feedback or show how something works.
 | Pulses travel along wires; dots light up near the cursor | `SystemPattern.astro` |
 | Request hops through the flow chips on card hover or focus | `.flow-step` in `global.css` |
 | Underline slides to the current nav item between pages | `nav-underline` view transition in `global.css` |
+| Use the checkout and pay; layers open on load | `HeroDemo.astro` |
 | Play a request through the diagram | `SystemExplorer.astro` |
 | Copy email: icon becomes a tick, label says "Copied" | `ContactSection.astro`, `.copy-btn` |
 | Buttons compress on press; arrows nudge in their direction | `global.css`, `group-hover` utilities |

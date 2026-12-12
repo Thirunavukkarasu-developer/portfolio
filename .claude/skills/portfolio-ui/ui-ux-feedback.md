@@ -4,6 +4,21 @@ The owner's feedback on the site, newest first. Read it before design work; add 
 
 **Adding an entry:** record what the owner said (quoted or closely paraphrased), what changed, and a status: `open`, `done, awaiting review`, `approved` or `rejected`. Only the owner approves. Keep rejected ideas so they aren't proposed again. Put an agent's own ideas under "Suggestions", never under feedback.
 
+## 2026-12-12: A new hero
+
+**Owner said**
+
+- The current hero "seems ok", but "I want something new"
+- It should attract clients, and UI/UX designers should like it
+
+**Changed** (status: done, awaiting review)
+
+- Hero: usable checkout demo with the API and database layers behind it in 3D
+- Headline larger, in a new display font (Host Grotesk) also used for page and section headings
+- Intro shortened; "Recent work at a glance" moved from a side panel to a row under the hero
+
+**Takeaway:** "ok" is not the goal. For key sections, propose a distinct idea tied to the content, not another round of polish.
+
 ## 2026-12-12: Something more interesting
 
 **Owner said**

@@ -7,6 +7,7 @@
 
 @theme {
     --font-sans: "Roboto", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-display: "Host Grotesk Variable", "Roboto", ui-sans-serif, system-ui, sans-serif;
     --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -73,6 +74,12 @@ body {
     color: var(--color-text);
     transition: background-color 0.3s ease, color 0.3s ease;
     overflow-x: clip; /* not hidden: that would break position: sticky */
+}
+
+/* Page and section headings. The resume keeps Roboto to match its PDF. */
+h1:not(.resume *),
+h2:not(.resume *) {
+    font-family: var(--font-display);
 }
 
 /* ===== Animation Keyframes ===== */

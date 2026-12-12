@@ -1,4 +1,5 @@
 ---
+import HeroDemo from "./HeroDemo.astro";
 import { profile } from "../../data/portfolio";
 
 const proof = [
@@ -17,19 +18,19 @@ const socials = [
 ---
 
 <section id="heroSection" class="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
-  <div class="grid lg:grid-cols-[1.4fr_1fr] gap-12 lg:gap-16 items-start">
+  <div class="grid lg:grid-cols-[minmax(0,1fr)_28rem] xl:grid-cols-[minmax(0,1fr)_25rem] gap-14 lg:gap-12 items-center">
     <div class="animate-fade-in-up">
       <span class="inline-flex items-center gap-2 rounded-full border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
         <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span></span>
         Open to full-time & contract roles · Remote
       </span>
 
-      <h1 class="mt-6 text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-gray-900 dark:text-white leading-[1.1]">
-        I design and ship <span class="gradient-text">production apps</span>, plus the backends behind them.
+      <h1 class="mt-6 text-[2.5rem] sm:text-6xl lg:text-[3.375rem] xl:text-[3.9rem] font-bold tracking-[-0.035em] text-gray-900 dark:text-white leading-[1.04]">
+        I design and ship <span class="gradient-text">production apps</span>, plus <span data-peek>the backends behind them.</span>
       </h1>
 
       <p class="mt-6 text-lg text-gray-600 dark:text-gray-300 leading-relaxed max-w-xl">
-        I'm Thirunavukkarasu, a {profile.headline.toLowerCase()} working in React, React Native, Node.js and TypeScript. I build payments, logistics, messaging and e-commerce systems, and I can explain every layer of how they work.
+        I'm Thirunavukkarasu, a {profile.headline.toLowerCase()} building payments, logistics, messaging and e-commerce systems in React, React Native and Node.js.
       </p>
 
       <div class="mt-8 flex flex-wrap items-center gap-3">
@@ -50,17 +51,21 @@ const socials = [
       </div>
     </div>
 
-    <!-- Proof panel -->
-    <div class="animate-fade-in-up rounded-2xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-[#131d33] shadow-sm p-6">
-      <p class="font-mono text-[11px] uppercase tracking-widest text-gray-500 dark:text-gray-400">Recent work at a glance</p>
-      <dl class="mt-4 divide-y divide-gray-200 dark:divide-slate-700">
-        {proof.map((p) => (
-          <div class="flex items-baseline gap-4 py-4 first:pt-2 last:pb-0">
-            <dt class="w-20 shrink-0 text-2xl font-bold text-blue-600 dark:text-blue-400">{p.k}</dt>
-            <dd class="text-sm text-gray-700 dark:text-gray-300 leading-snug">{p.v}</dd>
-          </div>
-        ))}
-      </dl>
+    <div>
+      <HeroDemo />
+      <p class="relative mt-6 text-sm text-gray-600 dark:text-gray-400">
+        Press Pay and watch the layers behind it. <a href="#how-it-works" class="whitespace-nowrap font-medium text-blue-600 dark:text-blue-400 underline underline-offset-4 decoration-blue-600/30 hover:decoration-current transition-colors">See the real system</a>
+      </p>
     </div>
   </div>
+
+  <!-- Recent work at a glance -->
+  <dl class="mt-16 md:mt-20 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-6 border-t border-gray-200 dark:border-slate-700 pt-6">
+    {proof.map((p) => (
+      <div>
+        <dt class="font-display text-2xl font-bold tracking-tight text-gray-900 dark:text-white">{p.k}</dt>
+        <dd class="mt-1 text-sm text-gray-600 dark:text-gray-400 leading-snug">{p.v}</dd>
+      </div>
+    ))}
+  </dl>
 </section>

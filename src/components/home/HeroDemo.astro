@@ -1,0 +1,658 @@
+---
+// The headline as an object: a working checkout screen with the API and the
+// database stacked behind it. Paying sends a request back through the layers.
+// Made-up shop and data; nothing here calls a server.
+const items = [
+  { name: "Flat white", price: 450, qty: 2 },
+  { name: "Almond croissant", price: 380, qty: 1 },
+  { name: "Oat cookie", price: 260, qty: 0 },
+];
+// Newest first, like the lines the script adds.
+const sales = [["#1042", "$21.00"], ["#1041", "$8.30"], ["#1040", "$14.60"], ["#1039", "$4.50"], ["#1038", "$32.10"], ["#1037", "$9.40"], ["#1036", "$17.80"]];
+const calls = [["GET /reader", "200"], ["GET /items", "200"], ["GET /stock", "200"], ["PUT /shift", "200"], ["GET /taxes", "200"], ["GET /store", "200"], ["POST /auth", "201"]];
+const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+---
+
+<hero-demo class="scene">
+  <div class="stack" data-stack>
+    <div class="plane plane-db" data-plane="db" aria-hidden="true">
+      <div class="strip">
+        <p class="plane-name">Database</p>
+        <ul class="rows" data-rows="db">
+          {sales.map(([name, value]) => <li><b>{name}</b><span>{value}</span></li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="plane plane-api" data-plane="api" aria-hidden="true">
+      <div class="strip">
+        <p class="plane-name">API</p>
+        <ul class="rows" data-rows="api">
+          {calls.map(([name, value]) => <li><b>{name}</b><span>{value}</span></li>)}
+        </ul>
+      </div>
+    </div>
+
+    <span class="request" data-request aria-hidden="true"></span>
+
+    <div class="plane plane-app" data-plane="app" role="group" aria-label="Checkout demo">
+      <div class="app-head">
+        <p>Checkout</p>
+        <span>Demo</span>
+      </div>
+
+      <ul class="cart">
+        {items.map((item) => (
+          <li data-item data-price={item.price} data-qty={item.qty}>
+            <div>
+              <p class="item-name">{item.name}</p>
+              <p class="item-price">{money(item.price)}</p>
+            </div>
+            <div class="stepper">
+              <button type="button" data-add="-1" aria-label={`Remove one ${item.name}`} disabled={item.qty === 0}>−</button>
+              <span data-count aria-live="polite">{item.qty}</span>
+              <button type="button" data-add="1" aria-label={`Add one ${item.name}`}>+</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div class="app-foot">
+        <p class="reader"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18" /></svg>Card reader ready</p>
+        <p class="total"><span>Total</span><strong data-total>{money(total)}</strong></p>
+        <button type="button" class="pay" data-pay><span data-pay-label>Pay {money(total)}</span></button>
+      </div>
+
+      <div class="receipt" data-receipt inert>
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="22" /><path d="M14 25l7 7 13-15" pathLength="1" /></svg>
+        <p class="receipt-title" data-status role="status"></p>
+        <p class="receipt-total" data-receipt-total></p>
+        <button type="button" class="again" data-again>New sale</button>
+      </div>
+    </div>
+  </div>
+</hero-demo>
+
+<style>
+  /* How far the layers stand apart: 0 is one flat phone, 1 is the resting view. */
+  @property --spread {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 1;
+  }
+
+  @property --turn {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @property --tip {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  .scene {
+    --w: 272px;
+    --h: 504px;
+    --gap: 128px; /* sideways step between layers */
+    --depth: 120px; /* step back into the screen */
+    display: block;
+    height: calc(var(--h) + 60px);
+    padding-top: 50px;
+    perspective: 1700px;
+    perspective-origin: 50% 40%;
+    user-select: none;
+  }
+
+  .stack {
+    position: relative;
+    width: var(--w);
+    height: var(--h);
+    transform-style: preserve-3d;
+    transform: rotateX(calc(7deg + var(--tip) * 4deg)) rotateY(calc(-25deg + var(--turn) * 7deg)) rotateZ(1.5deg);
+    transition: --spread 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), --turn 0.4s ease-out, --tip 0.4s ease-out;
+  }
+
+  /* On load the phone opens up into its layers. */
+  @media (prefers-reduced-motion: no-preference) {
+    .stack {
+      animation: open 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s backwards;
+    }
+  }
+
+  @keyframes open {
+    from {
+      --spread: 0;
+    }
+  }
+
+  /* Hovering "the backends behind them" in the headline pulls the layers apart. */
+  :global(#heroSection:has([data-peek]:hover)) .stack {
+    --spread: 1.15;
+  }
+
+  .plane {
+    --z: 0;
+    position: absolute;
+    inset: 0;
+    border-radius: 34px;
+    transform: translate3d(
+      calc(var(--spread) * var(--z) * var(--gap)),
+      calc(var(--spread) * var(--z) * -24px + var(--lift, 0px)),
+      calc(var(--spread) * var(--z) * -1 * var(--depth) - var(--z) * 1px)
+    );
+    transition: --lift 0.3s ease;
+  }
+
+  .plane-app {
+    display: flex;
+    flex-direction: column;
+    padding: 24px 20px 20px;
+    overflow: hidden;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    box-shadow: -18px 30px 60px -20px rgb(15 23 42 / 0.35), 10px 8px 32px rgb(15 23 42 / 0.35);
+    color: var(--color-text);
+  }
+
+  .plane-api {
+    --z: 1;
+    background: #2563eb;
+    color: #fff;
+  }
+
+  .plane-db {
+    --z: 2;
+    background: #0f172a;
+    color: #fff;
+  }
+
+  :global(.dark) .plane-app {
+    background: #1b2740;
+    border-color: #3b4a66;
+  }
+
+  :global(.dark) .plane-db {
+    background: #060b17;
+    box-shadow: inset 0 0 0 1px #334155;
+  }
+
+  /* Text on the back layers sits in the part that shows past the layer in front. */
+  .strip {
+    position: absolute;
+    inset: 26px 16px 26px auto;
+    width: calc(var(--gap) - 6px);
+  }
+
+  .plane-name {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .rows {
+    margin-top: 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.35;
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+    mask-image: linear-gradient(to bottom, #000 45%, transparent);
+    height: 370px;
+    overflow: hidden;
+  }
+
+  .rows :global(li) {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 0;
+    border-top: 1px solid rgb(255 255 255 / 0.2);
+    white-space: nowrap;
+  }
+
+  .rows :global(b) {
+    font-weight: 400;
+  }
+
+  .rows :global(li.fresh) {
+    animation: arrive 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+
+  .request {
+    position: absolute;
+    left: 50%;
+    top: 88%;
+    width: 18px;
+    height: 18px;
+    margin: -9px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 5px rgb(96 165 250 / 0.55);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* App screen */
+  .app-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .app-head span {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--color-text) 8%, transparent);
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--color-text-secondary);
+  }
+
+  .cart {
+    margin-top: 14px;
+  }
+
+  .cart li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .cart li[data-qty="0"] .item-name {
+    color: var(--color-text-muted);
+  }
+
+  .item-name {
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .item-price {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stepper span {
+    min-width: 20px;
+    text-align: center;
+  }
+
+  .stepper button {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--color-text) 7%, transparent);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .stepper button:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  }
+
+  .stepper button:active:not(:disabled) {
+    transform: scale(0.9);
+  }
+
+  .stepper button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .app-foot {
+    margin-top: auto;
+  }
+
+  .reader {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  .reader svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 8px 0 14px;
+    font-size: 0.875rem;
+  }
+
+  .total strong {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pay,
+  .again {
+    width: 100%;
+    height: 48px;
+    border-radius: 14px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.12s ease;
+  }
+
+  .pay {
+    background: #2563eb;
+    color: #fff;
+  }
+
+  .pay:hover:not(:disabled) {
+    background: #1d4ed8;
+  }
+
+  .pay:active:not(:disabled),
+  .again:active {
+    transform: scale(0.97);
+  }
+
+  .pay:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  /* Approval floods up from the pay button. */
+  .receipt {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: #2563eb;
+    color: #fff;
+    clip-path: circle(0 at 50% 88%);
+    visibility: hidden;
+    transition: clip-path 0.55s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s 0.55s;
+  }
+
+  .receipt.is-open {
+    clip-path: circle(130% at 50% 88%);
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .receipt svg {
+    width: 76px;
+    height: 76px;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .receipt circle {
+    opacity: 0.35;
+  }
+
+  .receipt path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.4s ease 0.3s;
+  }
+
+  .receipt.is-open path {
+    stroke-dashoffset: 0;
+  }
+
+  .receipt-title {
+    margin-top: 18px;
+    font-weight: 500;
+  }
+
+  .receipt-total {
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .again {
+    position: absolute;
+    inset: auto 20px 20px;
+    width: auto;
+    background: #fff;
+    color: #1d4ed8;
+  }
+
+  .scene button:focus-visible {
+    outline-color: currentColor;
+    outline-offset: 2px;
+  }
+
+  @property --lift {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  .plane.is-busy {
+    --lift: -16px;
+  }
+
+  @media (min-width: 64rem) and (max-width: 85.99rem) {
+    .scene {
+      --w: 246px;
+      --gap: 100px;
+      --depth: 48px;
+    }
+
+    .plane-app {
+      padding-inline: 16px;
+    }
+
+    .strip {
+      right: 12px;
+    }
+
+    .rows {
+      font-size: 10px;
+    }
+  }
+
+  /* Phones: tighter stack so all three layers fit the width */
+  @media (max-width: 40rem) {
+    .scene {
+      --w: 226px;
+      --h: 470px;
+      --gap: 38px;
+      --depth: 56px;
+      padding-top: 40px;
+    }
+
+    .plane-app {
+      padding-inline: 16px;
+    }
+
+    /* Not enough room for log text: the name runs up the edge instead */
+    .rows {
+      display: none;
+    }
+
+    .strip {
+      inset: 30px 12px auto auto;
+      width: auto;
+      writing-mode: vertical-rl;
+    }
+  }
+</style>
+
+<script>
+  const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  class HeroDemo extends HTMLElement {
+    private invoice = 1043;
+    private busy = false;
+    private $ = <T extends HTMLElement>(s: string) => this.querySelector<T>(s)!;
+
+    connectedCallback() {
+      this.querySelectorAll<HTMLButtonElement>("[data-add]").forEach((b) =>
+        b.addEventListener("click", () => this.add(b.closest<HTMLElement>("[data-item]")!, Number(b.dataset.add))),
+      );
+      this.$("[data-pay]").addEventListener("click", () => this.pay());
+      this.$("[data-again]").addEventListener("click", () => this.again());
+      this.followPointer();
+    }
+
+    private get total() {
+      return [...this.querySelectorAll<HTMLElement>("[data-item]")].reduce(
+        (sum, i) => sum + Number(i.dataset.price) * Number(i.dataset.qty),
+        0,
+      );
+    }
+
+    private add(item: HTMLElement, by: number) {
+      if (this.busy) return;
+      const qty = Math.min(9, Math.max(0, Number(item.dataset.qty) + by));
+      item.dataset.qty = String(qty);
+      item.querySelector("[data-count]")!.textContent = String(qty);
+      item.querySelector<HTMLButtonElement>('[data-add="-1"]')!.disabled = qty === 0;
+      item.querySelector<HTMLButtonElement>('[data-add="1"]')!.disabled = qty === 9;
+      this.update();
+    }
+
+    private update() {
+      const total = this.total;
+      this.$("[data-total]").textContent = money(total);
+      this.$("[data-pay-label]").textContent = total ? `Pay ${money(total)}` : "Add an item";
+      this.$<HTMLButtonElement>("[data-pay]").disabled = total === 0;
+    }
+
+    private async pay() {
+      if (this.busy) return;
+      this.busy = true;
+      const total = this.total;
+      const pay = this.$<HTMLButtonElement>("[data-pay]");
+      pay.disabled = true;
+      this.$("[data-pay-label]").textContent = "Processing…";
+
+      await this.travel(0, 1);
+      this.log("api", "POST /sale", "201", true);
+      await wait(250);
+      this.log("api", "card auth", "ok");
+      await this.travel(1, 2);
+      this.log("db", `#${this.invoice++}`, money(total), true);
+      await wait(250);
+      await this.travel(2, 0);
+
+      const receipt = this.$("[data-receipt]");
+      this.$("[data-receipt-total]").textContent = money(total);
+      this.$("[data-status]").textContent = "Payment approved";
+      receipt.inert = false;
+      receipt.classList.add("is-open");
+      // Keyboard users were on the pay button, which is now covered.
+      if (document.activeElement === pay || document.activeElement === document.body)
+        this.$("[data-again]").focus({ preventScroll: true });
+    }
+
+    private again() {
+      const receipt = this.$("[data-receipt]");
+      receipt.classList.remove("is-open");
+      receipt.inert = true;
+      this.$("[data-status]").textContent = "";
+      this.busy = false;
+      this.update();
+      this.$("[data-pay]").focus({ preventScroll: true });
+    }
+
+    /** Add a line to a back layer, keeping the latest few. */
+    private log(plane: "api" | "db", name: string, value: string, bump = false) {
+      const rows = this.$(`[data-rows="${plane}"]`);
+      const row = document.createElement("li");
+      const b = document.createElement("b");
+      const span = document.createElement("span");
+      b.textContent = name;
+      span.textContent = value;
+      row.append(b, span);
+      row.className = "fresh";
+      rows.prepend(row);
+      while (rows.children.length > 12) rows.lastElementChild!.remove();
+
+      if (bump) {
+        const el = this.$(`[data-plane="${plane}"]`);
+        el.classList.add("is-busy");
+        setTimeout(() => el.classList.remove("is-busy"), 450);
+      }
+    }
+
+    /** Fly the request from one layer to another, through the gap between them. */
+    private async travel(from: number, to: number) {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const style = getComputedStyle(this);
+      const gap = parseFloat(style.getPropertyValue("--gap"));
+      const depth = parseFloat(style.getPropertyValue("--depth"));
+      // Aim at the visible strip of the back layers, not the covered middle.
+      const at = (z: number) => `translate3d(${z ? z * gap + gap * 0.55 : 0}px, ${z * -24 - (z ? 150 : 0)}px, ${z * -depth + 6}px)`;
+      await this.$("[data-request]").animate(
+        [
+          { transform: at(from), opacity: 0 },
+          { opacity: 1, offset: 0.2 },
+          { opacity: 1, offset: 0.8 },
+          { transform: at(to), opacity: 0 },
+        ],
+        { duration: 480, easing: "cubic-bezier(0.5, 0, 0.3, 1)" },
+      ).finished;
+    }
+
+    /** The stack turns slightly toward the pointer. */
+    private followPointer() {
+      const section = this.closest("section");
+      if (!section || !matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+      const stack = this.$("[data-stack]");
+      section.addEventListener("pointermove", (e) => {
+        const box = this.getBoundingClientRect();
+        // Hold still while the pointer is on the demo, so buttons don't move under it.
+        if (this.contains(e.target as Node)) return;
+        stack.style.setProperty("--turn", String(Math.max(-1, Math.min(1, (e.clientX - box.left) / innerWidth))));
+        stack.style.setProperty("--tip", String(Math.max(-1, Math.min(1, (box.top + box.height / 2 - e.clientY) / innerHeight))));
+      }, { passive: true });
+    }
+  }
+
+  customElements.define("hero-demo", HeroDemo);
+</script>
