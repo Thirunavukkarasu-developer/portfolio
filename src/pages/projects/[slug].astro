@@ -1,6 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import ArchitectureDiagram from "../../components/ArchitectureDiagram.astro";
+import SystemExplorer from "../../components/SystemExplorer.astro";
 import { caseStudies, type Project } from "../../data/portfolio";
 
 export const prerender = true;
@@ -63,34 +63,11 @@ const meta = [project.company, project.category, project.period].filter(Boolean)
       </div>
     </section>
 
-    <!-- Architecture -->
+    <!-- Architecture + flows -->
     <section class="mb-16">
-      <h2 class="text-2xl font-bold text-gray-900 dark:text-white">System architecture</h2>
-      <p class="mt-2 mb-6 text-gray-600 dark:text-gray-400">How the pieces connect, read left to right (top to bottom on mobile).</p>
-      <ArchitectureDiagram layers={cs.layers} />
-    </section>
-
-    <!-- Flows -->
-    <section class="mb-16">
-      <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">How it flows</h2>
-      <div class:list={["grid gap-6", cs.flows.length > 1 && "lg:grid-cols-2"]}>
-        {cs.flows.map((flow) => (
-          <div class="rounded-2xl border border-gray-200 dark:border-slate-700 p-6">
-            <h3 class="font-semibold text-gray-900 dark:text-white mb-5">{flow.title}</h3>
-            <ol class="relative space-y-5">
-              {flow.steps.map((step, i) => (
-                <li class="relative flex gap-4">
-                  {i < flow.steps.length - 1 && (
-                    <span class="absolute left-[13px] top-8 bottom-[-1.25rem] w-px bg-gray-200 dark:bg-slate-700" aria-hidden="true"></span>
-                  )}
-                  <span class="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white font-mono text-xs font-bold">{i + 1}</span>
-                  <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed pt-1">{step}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        ))}
-      </div>
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white">How it works</h2>
+      <p class="mt-2 mb-6 text-gray-600 dark:text-gray-400">Press play to follow a request through the system, or pick any step.</p>
+      <SystemExplorer layers={cs.layers} flows={cs.flows} />
     </section>
 
     <!-- Decisions -->

@@ -1,0 +1,18 @@
+---
+import SystemExplorer from "../SystemExplorer.astro";
+import { projects } from "../../data/portfolio";
+
+// One flow from one case study, as a taste of the rest.
+const project = projects.find((p) => p.slug === "mobile-pos")!;
+const { layers, flows } = project.caseStudy!;
+---
+
+<section id="how-it-works" class="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
+  <div class="mb-8">
+    <h2 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">Follow a payment through the system</h2>
+    <p class="mt-2 max-w-2xl text-gray-600 dark:text-gray-400">
+      This is the checkout in the <a href={`/projects/${project.slug}`} class="font-medium text-blue-600 dark:text-blue-400 underline underline-offset-4 decoration-blue-600/30 hover:decoration-current transition-colors">mobile POS I built at {project.company}</a>. Press play, or pick any step.
+    </p>
+  </div>
+  <SystemExplorer layers={layers} flows={flows.slice(0, 1)} />
+</section>

@@ -3,66 +3,123 @@ import type { ArchLayer, NodeKind } from "../data/portfolio";
 
 interface Props {
   layers: ArchLayer[];
-  compact?: boolean;
 }
 
-const { layers, compact = false } = Astro.props;
+const { layers } = Astro.props;
 
-const kindStyle: Record<NodeKind, string> = {
-  client: "border-l-blue-500 bg-blue-50/70 dark:bg-blue-500/10",
-  service: "border-l-violet-500 bg-violet-50/70 dark:bg-violet-500/10",
-  data: "border-l-emerald-500 bg-emerald-50/70 dark:bg-emerald-500/10",
-  external: "border-l-amber-500 bg-amber-50/70 dark:bg-amber-500/10",
-  device: "border-l-slate-500 bg-slate-100/80 dark:bg-slate-500/15",
+// Kinds are told apart by icon, not colour: blue is reserved for the traced path.
+const kinds: Record<NodeKind, { label: string; icon: string }> = {
+  device: { label: "Device", icon: "M4 6h16v12H4zM4 10h16M7 15h3" },
+  client: { label: "Client / app", icon: "M7 3h10v18H7zM11 18h2" },
+  service: { label: "Service", icon: "M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01" },
+  data: { label: "Data / cache", icon: "M5 6c0-4 14-4 14 0s-14 4-14 0v12c0 4 14 4 14 0V6M5 12c0 4 14 4 14 0" },
+  external: { label: "Third-party", icon: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" },
 };
-
-const legend: { kind: NodeKind; label: string; dot: string }[] = [
-  { kind: "client", label: "Client / app", dot: "bg-blue-500" },
-  { kind: "service", label: "Service", dot: "bg-violet-500" },
-  { kind: "data", label: "Data / cache", dot: "bg-emerald-500" },
-  { kind: "external", label: "Third-party", dot: "bg-amber-500" },
-  { kind: "device", label: "Device", dot: "bg-slate-500" },
-];
-const usedKinds = new Set(layers.flatMap((l) => l.nodes.map((n) => n.kind)));
+const usedKinds = (Object.keys(kinds) as NodeKind[]).filter((k) => layers.some((l) => l.nodes.some((n) => n.kind === k)));
 ---
 
-<figure class="arch rounded-2xl border border-gray-200 dark:border-slate-700 bg-gray-50/60 dark:bg-slate-800/40 p-4 sm:p-6">
-  <div class="flex flex-col md:flex-row md:items-stretch gap-2 md:gap-0">
+<div class="arch">
+  <div class="stage relative isolate flex flex-col md:flex-row" data-stage>
+    <!-- The traced path. Sits behind the node cards, so it only shows between them. -->
+    <svg class="absolute inset-0 -z-10 h-full w-full overflow-visible" fill="none" aria-hidden="true">
+      <path class="trace" data-trace pathLength="1" />
+    </svg>
+    <span class="packet" data-packet aria-hidden="true"></span>
+
     {layers.map((layer, i) => (
       <>
         <div class="flex-1 min-w-0">
-          <p class="font-mono text-[11px] uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-2">
-            {layer.name}
-          </p>
-          <ul class="space-y-2">
+          <p class="font-mono text-[11px] uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-2">{layer.name}</p>
+          <ul class="space-y-3">
             {layer.nodes.map((node) => (
-              <li class={`rounded-lg border border-gray-200 dark:border-slate-700 border-l-4 px-3 py-2 ${kindStyle[node.kind]}`}>
-                <p class="text-sm font-semibold text-gray-900 dark:text-white leading-snug">{node.label}</p>
-                {!compact && node.detail && (
-                  <p class="text-xs text-gray-600 dark:text-gray-400 leading-snug mt-0.5">{node.detail}</p>
-                )}
+              <li class="node" data-node={node.label}>
+                <div class="node-body">
+                  <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label={kinds[node.kind].label}><path d={kinds[node.kind].icon} /></svg>
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold leading-snug text-gray-900 dark:text-white">{node.label}</p>
+                    {node.detail && <p class="mt-0.5 text-xs leading-snug text-gray-600 dark:text-gray-400">{node.detail}</p>}
+                  </div>
+                </div>
               </li>
             ))}
           </ul>
         </div>
         {i < layers.length - 1 && (
-          <div class="flex items-center justify-center md:px-2 py-1 md:py-0 md:pt-6 text-gray-400 dark:text-slate-500" aria-hidden="true">
-            <svg class="w-5 h-5 rotate-90 md:rotate-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-5-5 5 5-5 5" />
-            </svg>
+          <div class="layer-arrow flex shrink-0 items-center justify-center py-2 md:w-9 md:py-0 md:pt-6" aria-hidden="true">
+            <svg class="h-4 w-4 rotate-90 md:rotate-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-5-5 5 5-5 5" /></svg>
           </div>
         )}
       </>
     ))}
   </div>
 
-  {!compact && (
-    <figcaption class="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
-      {legend.filter((l) => usedKinds.has(l.kind)).map((l) => (
-        <span class="inline-flex items-center gap-1.5">
-          <span class={`h-2 w-2 rounded-full ${l.dot}`}></span>{l.label}
-        </span>
-      ))}
-    </figcaption>
-  )}
-</figure>
+  <div class="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-gray-500 dark:text-gray-400">
+    {usedKinds.map((k) => (
+      <span class="inline-flex items-center gap-1.5">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={kinds[k].icon} /></svg>
+        {kinds[k].label}
+      </span>
+    ))}
+  </div>
+</div>
+
+<style>
+  .node {
+    /* Opaque on purpose: hides the trace line running behind it */
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .node-body {
+    display: flex;
+    gap: 0.625rem;
+    padding: 0.625rem 0.75rem;
+    color: var(--color-text-muted);
+    transition: opacity 0.25s ease, color 0.25s ease;
+  }
+
+  .layer-arrow {
+    color: var(--color-text-muted);
+    transition: opacity 0.2s ease;
+  }
+
+  .stage[data-tracing] .layer-arrow {
+    opacity: 0;
+  }
+
+  .stage[data-tracing] .node:not([data-active]) .node-body {
+    opacity: 0.5;
+  }
+
+  .node[data-active] {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
+  }
+
+  .node[data-active] .node-body {
+    color: var(--color-accent);
+  }
+
+  .trace {
+    stroke: var(--color-accent);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .packet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>

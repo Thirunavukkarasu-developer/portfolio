@@ -4,6 +4,19 @@ The owner's feedback on the site, newest first. Read it before design work; add 
 
 **Adding an entry:** record what the owner said (quoted or closely paraphrased), what changed, and a status: `open`, `done, awaiting review`, `approved` or `rejected`. Only the owner approves. Keep rejected ideas so they aren't proposed again. Put an agent's own ideas under "Suggestions", never under feedback.
 
+## 2026-12-12: Something more interesting
+
+**Owner said**
+
+- After committing the first refresh: "update something (e.g. better clean UI/UX) more interesting on my portfolio"
+
+**Changed** (status: done, awaiting review)
+
+- Case studies: the static diagram and separate step lists became one playable system explorer
+- Home: new "Follow a payment through the system" section after the hero
+- Diagram: five colours replaced by icons, with blue kept for the active path
+- To confirm: the `path` of each step in `portfolio.ts` was inferred by an agent from the existing step text
+
 ## 2026-12-12: Modern, clean refresh
 
 **Owner said**

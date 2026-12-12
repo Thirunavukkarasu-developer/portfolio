@@ -72,7 +72,7 @@ body {
     background-color: var(--color-bg);
     color: var(--color-text);
     transition: background-color 0.3s ease, color 0.3s ease;
-    overflow-x: hidden;
+    overflow-x: clip; /* not hidden: that would break position: sticky */
 }
 
 /* ===== Animation Keyframes ===== */

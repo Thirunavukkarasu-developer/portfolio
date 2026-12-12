@@ -1,0 +1,370 @@
+---
+// Architecture diagram plus its flows as a step-by-step player.
+// Without JavaScript it is still a complete diagram and numbered list.
+import ArchitectureDiagram from "./ArchitectureDiagram.astro";
+import type { ArchLayer, Flow } from "../data/portfolio";
+
+interface Props {
+  layers: ArchLayer[];
+  flows: Flow[];
+}
+
+const { layers, flows } = Astro.props;
+
+// Fail the build on a typo rather than silently skipping a node.
+const labels = new Set(layers.flatMap((l) => l.nodes.map((n) => n.label)));
+for (const flow of flows)
+  for (const step of flow.steps)
+    for (const name of [...step.path, ...(step.also ?? [])])
+      if (!labels.has(name)) throw new Error(`Flow "${flow.title}" refers to unknown node "${name}"`);
+---
+
+<system-explorer class="block rounded-2xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-[#131d33] p-4 sm:p-6">
+  <ArchitectureDiagram layers={layers} />
+
+  <div class="controls mt-6 flex flex-wrap items-center gap-3 border-t border-gray-200 dark:border-slate-700 pt-5" data-controls hidden>
+    <button type="button" class="btn-primary inline-flex items-center gap-2" data-play>
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path data-play-icon d="M7 4v16l13-8z" /></svg>
+      <span data-play-label>Play</span>
+    </button>
+    {flows.length > 1 && (
+      <div class="flex flex-wrap gap-1" role="group" aria-label="Choose a flow">
+        {flows.map((flow, i) => (
+          <button type="button" class="flow-tab" data-flow-tab aria-pressed={i === 0 ? "true" : "false"}>{flow.title}</button>
+        ))}
+      </div>
+    )}
+    <p class="now" data-now aria-live="polite"></p>
+  </div>
+
+  {flows.map((flow) => (
+    <div class="mt-5" data-flow>
+      <h3 class="mb-2 px-3 font-semibold text-gray-900 dark:text-white">{flow.title}</h3>
+      <ol>
+        {flow.steps.map((step, i) => (
+          <li>
+            <button type="button" class="step" data-step data-path={JSON.stringify(step.path)} data-also={JSON.stringify(step.also ?? [])}>
+              <span class="step-num">{i + 1}</span>
+              <span class="step-text">{step.text}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+  ))}
+</system-explorer>
+
+<style>
+  .step {
+    position: relative;
+    display: flex;
+    gap: 0.875rem;
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    text-align: left;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .step:hover,
+  .step[aria-current] {
+    background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+    color: var(--color-text);
+  }
+
+  .step-num {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid var(--color-border-hover);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .step[aria-current] .step-num {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #fff;
+  }
+
+  /* Time left on this step while playing */
+  .step::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  [data-playing] .step[aria-current]::after {
+    animation: step-time var(--step-ms, 3s) linear both;
+  }
+
+  @keyframes step-time {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .flow-tab {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .flow-tab:hover {
+    color: var(--color-text);
+  }
+
+  .flow-tab[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+    color: var(--color-text);
+  }
+
+  .controls[hidden] {
+    display: none;
+  }
+
+  /* Wide screens show diagram and steps together, so this is for screen readers only. */
+  .now {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* On phones the diagram fills the screen: the controls stick to the bottom with the current step. */
+  @media (max-width: 47.99rem) {
+    .controls {
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+      margin-inline: -1rem;
+      padding: 0.75rem 1rem;
+      background: var(--color-bg);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .now:not(:empty) {
+      position: static;
+      width: 100%;
+      height: auto;
+      clip-path: none;
+      font-size: 0.875rem;
+      line-height: 1.4;
+      color: var(--color-text);
+    }
+  }
+</style>
+
+<script>
+  type Point = [number, number];
+  const ICON = { play: "M7 4v16l13-8z", pause: "M6 4h4v16H6zM14 4h4v16h-4z" };
+  const SEGMENT_MS = 550;
+
+  class SystemExplorer extends HTMLElement {
+    private stage!: HTMLElement;
+    private trace!: SVGPathElement;
+    private packet!: HTMLElement;
+    private nodes = new Map<string, HTMLElement>();
+    private flows: HTMLElement[] = [];
+    private tabs: HTMLButtonElement[] = [];
+    private flow = 0;
+    private step = -1;
+    private playing = false;
+    private timers: number[] = [];
+    private resizer?: ResizeObserver;
+
+    connectedCallback() {
+      this.stage = this.querySelector("[data-stage]")!;
+      this.trace = this.querySelector("[data-trace]")!;
+      this.packet = this.querySelector("[data-packet]")!;
+      this.querySelectorAll<HTMLElement>("[data-node]").forEach((n) => this.nodes.set(n.dataset.node!, n));
+      this.flows = [...this.querySelectorAll<HTMLElement>("[data-flow]")];
+      this.tabs = [...this.querySelectorAll<HTMLButtonElement>("[data-flow-tab]")];
+
+      this.querySelector<HTMLElement>("[data-controls]")!.hidden = false;
+      this.querySelector("[data-play]")!.addEventListener("click", () => this.toggle());
+      this.tabs.forEach((tab, i) => tab.addEventListener("click", () => this.selectFlow(i)));
+      this.flows.forEach((flow) =>
+        flow.querySelectorAll("[data-step]").forEach((s, i) =>
+          s.addEventListener("click", () => {
+            this.setPlaying(false);
+            this.show(i);
+          }),
+        ),
+      );
+      // The tabs already name the flows.
+      if (this.tabs.length) this.querySelectorAll<HTMLElement>("[data-flow] h3").forEach((h) => (h.hidden = true));
+      this.selectFlow(0);
+
+      // Keep the line attached when the layout changes; no replay.
+      this.resizer = new ResizeObserver(() => this.step >= 0 && this.trace.setAttribute("d", this.route()));
+      this.resizer.observe(this.stage);
+    }
+
+    disconnectedCallback() {
+      this.clearTimers();
+      this.resizer?.disconnect();
+    }
+
+    private get steps() {
+      return [...this.flows[this.flow].querySelectorAll<HTMLButtonElement>("[data-step]")];
+    }
+
+    private selectFlow(index: number) {
+      this.setPlaying(false);
+      this.reset();
+      this.flow = index;
+      this.flows.forEach((f, i) => (f.hidden = i !== index));
+      this.tabs.forEach((t, i) => t.setAttribute("aria-pressed", String(i === index)));
+    }
+
+    private toggle() {
+      if (this.playing) {
+        this.setPlaying(false);
+        // Paused mid-travel: light the nodes the packet hadn't reached yet.
+        const path: string[] = JSON.parse(this.steps[this.step].dataset.path!);
+        return path.forEach((name) => this.nodes.get(name)!.setAttribute("data-active", ""));
+      }
+      this.setPlaying(true);
+      this.show(this.step >= this.steps.length - 1 ? 0 : this.step + 1);
+    }
+
+    private setPlaying(on: boolean, stopTrace = true) {
+      this.playing = on;
+      this.toggleAttribute("data-playing", on);
+      if (stopTrace) this.clearTimers();
+      const atEnd = !on && this.step >= 0 && this.step === this.steps.length - 1;
+      this.querySelector("[data-play-label]")!.textContent = on ? "Pause" : atEnd ? "Replay" : "Play";
+      this.querySelector("[data-play-icon]")!.setAttribute("d", on ? ICON.pause : ICON.play);
+    }
+
+    private clearTimers() {
+      this.timers.forEach(clearTimeout);
+      this.timers = [];
+    }
+
+    private reset() {
+      this.clearTimers();
+      this.steps.forEach((s) => s.removeAttribute("aria-current"));
+      this.nodes.forEach((n) => n.removeAttribute("data-active"));
+      this.trace.getAnimations().forEach((a) => a.cancel());
+      this.packet.getAnimations().forEach((a) => a.cancel());
+      this.trace.removeAttribute("d");
+      this.stage.removeAttribute("data-tracing");
+      this.querySelector("[data-now]")!.textContent = "";
+      this.step = -1;
+    }
+
+    private show(index: number) {
+      this.reset();
+      this.step = index;
+      const el = this.steps[index];
+      const path: string[] = JSON.parse(el.dataset.path!);
+      const also: string[] = JSON.parse(el.dataset.also!);
+      const text = el.querySelector(".step-text")!.textContent!;
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      el.setAttribute("aria-current", "step");
+      this.stage.setAttribute("data-tracing", "");
+      this.querySelector("[data-now]")!.textContent = `${index + 1}. ${text}`;
+
+      // Nodes light up as the packet reaches them.
+      const light = (name: string) => this.nodes.get(name)!.setAttribute("data-active", "");
+      also.forEach(light);
+      path.forEach((name, i) => {
+        if (i === 0 || still) light(name);
+        else this.timers.push(window.setTimeout(() => light(name), i * SEGMENT_MS));
+      });
+
+      const travel = (path.length - 1) * SEGMENT_MS;
+      if (travel) {
+        const d = this.route();
+        this.trace.setAttribute("d", d);
+        const duration = still ? 0 : travel;
+        this.trace.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration, fill: "forwards", easing: "linear" });
+        if (!still) {
+          this.packet.style.offsetPath = `path("${d}")`;
+          this.packet.animate(
+            [{ offsetDistance: "0%", opacity: 1 }, { offsetDistance: "100%", opacity: 1 }],
+            { duration, easing: "linear" },
+          );
+        }
+      }
+
+      if (this.playing) {
+        // Long enough to watch the packet and read the text.
+        const ms = Math.max(2400, travel + 800, text.split(" ").length * 240);
+        this.style.setProperty("--step-ms", `${ms}ms`);
+        this.timers.push(
+          window.setTimeout(() => (index < this.steps.length - 1 ? this.show(index + 1) : this.setPlaying(false)), ms),
+        );
+      } else {
+        this.setPlaying(false, false);
+      }
+    }
+
+    /** SVG path through the current step's nodes, relative to the stage. */
+    private route(): string {
+      const base = this.stage.getBoundingClientRect();
+      const names: string[] = JSON.parse(this.steps[this.step].dataset.path!);
+      const boxes = names.map((n) => {
+        const r = this.nodes.get(n)!.getBoundingClientRect();
+        return { l: r.left - base.left, r: r.right - base.left, t: r.top - base.top, b: r.bottom - base.top };
+      });
+
+      const points: Point[] = [];
+      for (let i = 1; i < boxes.length; i++) {
+        const a = boxes[i - 1];
+        const b = boxes[i];
+        const ay = (a.t + a.b) / 2;
+        const by = (b.t + b.b) / 2;
+        if (a.l < b.r && b.l < a.r) {
+          // Same column: straight down or up.
+          const x = (a.l + a.r) / 2;
+          points.push(...((by > ay ? [[x, a.b], [x, b.t]] : [[x, a.t], [x, b.b]]) as Point[]));
+        } else {
+          // Other column: turn in the gutter beside the source.
+          const right = b.l > a.l;
+          const from = right ? a.r : a.l;
+          const gutter = from + (right ? 18 : -18);
+          points.push([from, ay], [gutter, ay], [gutter, by], [right ? b.l : b.r, by]);
+        }
+      }
+      return rounded(points, 8);
+    }
+  }
+
+  function rounded(points: Point[], radius: number): string {
+    let d = `M${points[0]}`;
+    for (let i = 1; i < points.length - 1; i++) {
+      const [p, c, n] = [points[i - 1], points[i], points[i + 1]];
+      const toward = (to: Point): Point => {
+        const len = Math.hypot(to[0] - c[0], to[1] - c[1]) || 1;
+        const k = Math.min(radius, len / 2) / len;
+        return [c[0] + (to[0] - c[0]) * k, c[1] + (to[1] - c[1]) * k];
+      };
+      d += ` L${toward(p)} Q${c} ${toward(n)}`;
+    }
+    return points.length > 1 ? `${d} L${points[points.length - 1]}` : d;
+  }
+
+  customElements.define("system-explorer", SystemExplorer);
+</script>

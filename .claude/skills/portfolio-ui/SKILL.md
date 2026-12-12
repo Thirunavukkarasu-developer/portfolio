@@ -24,6 +24,7 @@ Portfolio of a senior full stack developer. Audience: recruiters and clients dec
 | Colour tokens, buttons, shared interactions | `src/styles/global.css` |
 | Home section order | `src/components/home/Home.astro` |
 | Home background pattern | `src/components/home/SystemPattern.astro` |
+| Playable architecture diagram | `src/components/SystemExplorer.astro` (player), `ArchitectureDiagram.astro` (boxes) |
 | Project card (home and /projects) | `src/components/ProjectCard.astro` |
 | Nav and theme toggle (React island) | `src/components/home/NavBarComponent.tsx` |
 | Theme set before first paint | inline script in `src/layouts/Layout.astro` |
@@ -50,6 +51,17 @@ Never invent metrics, clients or dates. Take facts from `portfolio.ts`; ask when
 - Wires start behind the opaque "Recent work" panel and show from `lg` up. If that panel moves or changes size, check they still emerge from its edges.
 - Colours are the `--pattern-*` tokens. Keep dots fainter behind text.
 
+## System explorer
+
+The site's signature feature: press play and a request moves through the architecture, one step at a time. It is on every case study page, and on the home page with the first mobile POS flow (`home/SystemSection.astro`).
+
+- Content comes from `caseStudy.layers` and `caseStudy.flows` in `portfolio.ts`. Each step has `text`, `path` (node labels in travel order) and optional `also` (highlighted, not on the line).
+- Labels must match a node exactly; the build fails on a typo. Paths are claims about real systems, so have the owner confirm new ones.
+- It never autoplays. Without JavaScript it stays a full diagram and numbered list.
+- Node kinds are shown by icon. Blue means "on the traced path" and nothing else.
+- Node cards must stay opaque, because the line runs behind them.
+- On phones the controls stick to the bottom of the screen. Sticky breaks if an ancestor gets `overflow: hidden`.
+
 ## Micro-interactions
 
 Each one should give feedback or show how something works.
@@ -59,6 +71,7 @@ Each one should give feedback or show how something works.
 | Pulses travel along wires; dots light up near the cursor | `SystemPattern.astro` |
 | Request hops through the flow chips on card hover or focus | `.flow-step` in `global.css` |
 | Underline slides to the current nav item between pages | `nav-underline` view transition in `global.css` |
+| Play a request through the diagram | `SystemExplorer.astro` |
 | Copy email: icon becomes a tick, label says "Copied" | `ContactSection.astro`, `.copy-btn` |
 | Buttons compress on press; arrows nudge in their direction | `global.css`, `group-hover` utilities |
 
