@@ -24,23 +24,30 @@ The owner wants HR and clients to know they develop with AI. Message: AI speeds 
 
 | What | File |
 | --- | --- |
-| All facts: profile, projects, experience, skills | `src/data/portfolio.ts` (also feeds the resume) |
+| All facts: profile, projects, experience, skills | `src/data/portfolio/`, one file per topic (also feeds the resume) |
 | Colour tokens, buttons, shared interactions | `src/styles/global.css` |
 | Home section order | `src/components/home/Home.astro` |
-| "I build with AI" section | `src/components/home/AiSection.astro`, text in `aiWorkflow` (`portfolio.ts`) |
+| "I build with AI" section | `src/components/home/AiSection.astro`, text in `src/data/portfolio/ai-workflow.ts` |
 | Hero: headline, work summary | `src/components/home/HeroSection.astro` |
 | Hero: 3D checkout demo | `src/components/home/HeroDemo.astro` |
 | Home background pattern | `src/components/home/SystemPattern.astro` |
-| Playable architecture diagram | `src/components/SystemExplorer.astro` (player), `ArchitectureDiagram.astro` (boxes) |
-| Project card (home and /projects) | `src/components/ProjectCard.astro` |
-| Nav and theme toggle (React island) | `src/components/home/NavBarComponent.tsx` |
+| Playable architecture diagram | `src/components/project/SystemExplorer.astro` (player), `ArchitectureDiagram.astro` (boxes) |
+| Project card (home and /projects) | `src/components/project/ProjectCard.astro` |
+| Nav and theme toggle (React island) | `src/components/layout/NavBar.tsx` |
 | Theme set before first paint | inline script in `src/layouts/Layout.astro` |
 | Blog posts | `src/content/blogs/*.md` |
 | Printable resume | `src/pages/resume.astro`, exported to `public/Thirunavukkarasu_E.pdf` |
 
-Never invent metrics, clients or dates. Take facts from `portfolio.ts`; ask when one is missing.
+Never invent metrics, clients or dates. Take facts from `src/data/portfolio/`; ask when one is missing.
 
-`DESIGN_IMPROVEMENT_PLAN.md` and `PHASE_1_COMPLETE.md` are history. Parts contradict the current design (they remove the availability badge and second hero button, which the owner later brought back).
+`docs/archive/` is history. Parts contradict the current design (they remove the availability badge and second hero button, which the owner later brought back).
+
+### Where new files go
+
+- Components: in the folder for their area (`layout`, `home`, `project`, `resume`, `blog`), not loose in `src/components/`.
+- Pages with sub-pages: a folder with `index.astro`, like `pages/projects/`.
+- Markdown: plans in `docs/plans/`, finished ones in `docs/archive/`, agent guidance in this skill. Only `README.md` stays at the root.
+- Imports: `./` inside the same folder, `@/` for everything else.
 
 ## Visual rules
 
@@ -71,7 +78,7 @@ The headline made into an object: "production apps, plus the backends behind the
 
 The site's signature feature: press play and a request moves through the architecture, one step at a time. It is on every case study page, and on the home page with the first mobile POS flow (`home/SystemSection.astro`).
 
-- Content comes from `caseStudy.layers` and `caseStudy.flows` in `portfolio.ts`. Each step has `text`, `path` (node labels in travel order) and optional `also` (highlighted, not on the line).
+- Content comes from `caseStudy.layers` and `caseStudy.flows` in `src/data/portfolio/projects.ts`. Each step has `text`, `path` (node labels in travel order) and optional `also` (highlighted, not on the line).
 - Labels must match a node exactly; the build fails on a typo. Paths are claims about real systems, so have the owner confirm new ones.
 - It never autoplays. Without JavaScript it stays a full diagram and numbered list.
 - Node kinds are shown by icon. Blue means "on the traced path" and nothing else.

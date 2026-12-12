@@ -42,7 +42,7 @@ The owner's feedback on the site, newest first. Read it before design work; add 
 - Case studies: the static diagram and separate step lists became one playable system explorer
 - Home: new "Follow a payment through the system" section after the hero
 - Diagram: five colours replaced by icons, with blue kept for the active path
-- To confirm: the `path` of each step in `portfolio.ts` was inferred by an agent from the existing step text
+- To confirm: the `path` of each step in `src/data/portfolio/projects.ts` was inferred by an agent from the existing step text
 
 ## 2026-12-12: Modern, clean refresh
 

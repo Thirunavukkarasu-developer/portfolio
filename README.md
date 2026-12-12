@@ -1,46 +1,42 @@
-# Astro Starter Kit: Basics
+# thiruna.com
+
+Portfolio of Thirunavukkarasu E, senior full stack developer. Built with Astro, React islands and Tailwind CSS.
+
+## Run it
 
 ```sh
-npm create astro@latest -- --template basics
+npm install
+cp .env.example .env   # only needed for blog comments, claps and view counts
+npm run dev            # http://localhost:4321
+npm run build          # output in dist/
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
+## Where things are
 
 ```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+src/
+├── pages/             One file per URL
+├── layouts/           The page shell
+├── components/
+│   ├── layout/        Head tags, header, nav, footer
+│   ├── home/          Home page sections
+│   ├── project/       Project card, architecture diagram and player
+│   ├── resume/        Resume, shared by the web page and the PDF
+│   └── blog/          Views, claps and comments
+├── data/portfolio/    All facts about me: profile, skills, projects, experience
+├── content/blogs/     Blog posts in Markdown
+└── styles/            Colours, fonts and shared styles
+public/                Files served as they are, including the resume PDF
+workers/               Cloudflare Worker behind the blog views and claps
+docs/                  Plans and archive
+.claude/skills/        Design guide and feedback log for AI agents
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+Import across folders with `@/`, for example `@/data/portfolio`.
 
-## 🧞 Commands
+## Common changes
 
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- **Update facts** (job, skills, projects): edit `src/data/portfolio/`. The site and the resume page both update.
+- **Update the resume PDF:** with the dev server running, `npm run resume:pdf`. The script points to Chrome on macOS; on Linux, replace that path with your Chrome or Chromium command.
+- **Write a post:** add a Markdown file to `src/content/blogs/`, using an existing post as the template.
+- **Change the design:** read [the design guide](.claude/skills/portfolio-ui/SKILL.md) first.

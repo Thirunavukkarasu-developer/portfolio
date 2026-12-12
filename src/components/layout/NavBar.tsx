@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 
-function NavBarComponent({ currentPath }: { currentPath: string }) {
+function NavBar({ currentPath }: { currentPath: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -177,4 +177,4 @@ function NavBarComponent({ currentPath }: { currentPath: string }) {
   );
 }
 
-export default NavBarComponent;
+export default NavBar;
