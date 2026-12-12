@@ -66,6 +66,7 @@
 html {
     scrollbar-gutter: stable;
     scroll-behavior: smooth;
+    scroll-padding-top: 6rem; /* clear the fixed nav on jump links */
     overflow-x: hidden;
 }
 

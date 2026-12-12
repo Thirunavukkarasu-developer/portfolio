@@ -104,7 +104,23 @@ export const skillGroups: { name: string; items: string[] }[] = [
   { name: "Payments & Integrations", items: ["Stripe (Terminal, Connect, PaymentIntents)", "Twilio", "Klaviyo", "Amazon SES", "Gmail / Microsoft 365 SMTP", "Google Maps & Routes API", "Shopify API", "Zoom / MS Teams / Webex APIs"] },
   { name: "DevOps & Quality", items: ["Git", "GitHub", "Docker", "AWS", "CI/CD", "Sentry", "TrackJS", "Jira", "Agile / Scrum"] },
   { name: "Engineering", items: ["System design", "Performance optimization", "SSR caching", "Framework migration", "Production debugging", "Mobile app security"] },
+  { name: "AI-Assisted Development", items: ["Claude Code", "Agent skills and project guides", "Reviewing and testing AI-written code"] },
 ];
+
+// ── How I work with AI ───────────────────────────────────────
+// Only name tools and habits that are true today.
+export const aiWorkflow = {
+  intro:
+    "I use AI coding tools in my development work. They take on the repetitive parts, so more of my time goes into design, edge cases and quality.",
+  proof:
+    "I directed this site's design and built it with Claude Code, using a written design guide and a feedback log kept with the code.",
+  stages: [
+    { stage: "Planning", ai: "Comparing options and surfacing edge cases", me: "Architecture, scope and trade-offs" },
+    { stage: "Building", ai: "First drafts, refactors and repetitive code", me: "What fits the system and what gets rewritten" },
+    { stage: "Testing", ai: "Test cases and hunting down bugs", me: "What has to be proven before release" },
+    { stage: "Shipping", ai: "Summaries, docs and release notes", me: "Whether it ships, and I answer for it" },
+  ],
+};
 
 // ── Projects ─────────────────────────────────────────────────
 export const projects: Project[] = [

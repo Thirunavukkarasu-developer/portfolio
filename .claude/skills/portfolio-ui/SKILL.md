@@ -16,6 +16,10 @@ Portfolio of a senior full stack developer. Audience: recruiters and clients dec
 
 `npx astro check` reports 2 known errors in `workers/blog-engagement` (missing Cloudflare types). Anything else is new.
 
+## How AI use is presented
+
+The owner wants HR and clients to know they develop with AI. Message: AI speeds up the work, the owner makes the decisions and answers for the result. Mention it in the hero intro, its own home section and the resume skills. Name only tools the owner really uses, and never claim speed-up numbers without a source. No sparkle icons or "AI-powered" badges.
+
 ## Where things live
 
 | What | File |
@@ -23,6 +27,7 @@ Portfolio of a senior full stack developer. Audience: recruiters and clients dec
 | All facts: profile, projects, experience, skills | `src/data/portfolio.ts` (also feeds the resume) |
 | Colour tokens, buttons, shared interactions | `src/styles/global.css` |
 | Home section order | `src/components/home/Home.astro` |
+| "I build with AI" section | `src/components/home/AiSection.astro`, text in `aiWorkflow` (`portfolio.ts`) |
 | Hero: headline, work summary | `src/components/home/HeroSection.astro` |
 | Hero: 3D checkout demo | `src/components/home/HeroDemo.astro` |
 | Home background pattern | `src/components/home/SystemPattern.astro` |

@@ -4,6 +4,18 @@ The owner's feedback on the site, newest first. Read it before design work; add 
 
 **Adding an entry:** record what the owner said (quoted or closely paraphrased), what changed, and a status: `open`, `done, awaiting review`, `approved` or `rejected`. Only the owner approves. Keep rejected ideas so they aren't proposed again. Put an agent's own ideas under "Suggestions", never under feedback.
 
+## 2026-12-12: Show that I develop with AI
+
+**Owner said**
+
+- "Now AI era, everyone use AI to build their products", so add somewhere that "I use AI for my development work", so HR and clients will know
+
+**Changed** (status: done, awaiting review)
+
+- Home: new section "I build with AI, and I own the result", plus a line in the hero intro
+- Resume page and PDF: new "AI-Assisted Development" skill line
+- To confirm: the stages in `aiWorkflow` were drafted by an agent. Claude Code is the only tool named; add others the owner uses
+
 ## 2026-12-12: A new hero
 
 **Owner said**
