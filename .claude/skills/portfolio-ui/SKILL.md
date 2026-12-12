@@ -1,0 +1,69 @@
+---
+name: portfolio-ui
+description: Design system, file map and working rules for this portfolio site (thiruna.com, Astro + Tailwind v4). Use before changing any page, component, style, animation, background pattern or copy in this repo, and whenever the owner gives UI/UX feedback.
+---
+
+# Portfolio UI
+
+Portfolio of a senior full stack developer. Audience: recruiters and clients deciding quickly whether to get in touch. Direction: **modern, clean, calm**, with one idea running through it: *requests travelling through a system*. The background wires and the project card flow chips both express it.
+
+## Workflow
+
+1. Read [ui-ux-feedback.md](ui-ux-feedback.md). The owner's feedback there overrides this file.
+2. Make the change using the rules below.
+3. Verify: `npm run build`, then view the page in light and dark at about 390, 768 and 1440px. Check for horizontal overflow, keyboard focus and reduced motion.
+4. If the owner gave UI/UX feedback, add it to `ui-ux-feedback.md` in the same change. If it alters a rule, update this file too.
+
+`npx astro check` reports 2 known errors in `workers/blog-engagement` (missing Cloudflare types). Anything else is new.
+
+## Where things live
+
+| What | File |
+| --- | --- |
+| All facts: profile, projects, experience, skills | `src/data/portfolio.ts` (also feeds the resume) |
+| Colour tokens, buttons, shared interactions | `src/styles/global.css` |
+| Home section order | `src/components/home/Home.astro` |
+| Home background pattern | `src/components/home/SystemPattern.astro` |
+| Project card (home and /projects) | `src/components/ProjectCard.astro` |
+| Nav and theme toggle (React island) | `src/components/home/NavBarComponent.tsx` |
+| Theme set before first paint | inline script in `src/layouts/Layout.astro` |
+| Blog posts | `src/content/blogs/*.md` |
+| Printable resume | `src/pages/resume.astro`, exported to `public/Thirunavukkarasu_E.pdf` |
+
+Never invent metrics, clients or dates. Take facts from `portfolio.ts`; ask when one is missing.
+
+`DESIGN_IMPROVEMENT_PLAN.md` and `PHASE_1_COMPLETE.md` are history. Parts contradict the current design (they remove the availability badge and second hero button, which the owner later brought back).
+
+## Visual rules
+
+- **Colour:** one accent, blue (`blue-600` light, `blue-400` dark), on neutrals. Green is only for the availability badge. Use `slate` for dark borders and surfaces.
+- **Both themes:** every colour needs a dark value. Dark mode is the `.dark` class on `<html>`.
+- **Type:** Roboto; Roboto Mono only for small metadata. One blue phrase (`.gradient-text`) in a page's `h1`; section `h2`s stay a single colour, in sentence case.
+- **Layout:** `max-w-5xl mx-auto px-5 sm:px-6 lg:px-8`. Sections are `space-y-24 md:space-y-28` apart. Cards `rounded-2xl`, buttons `rounded-lg`.
+- **Not everything is a card:** projects are cards, writing is a ruled list, contact is one panel.
+- **Buttons:** `.btn-primary` (one per view) and `.btn-secondary`. Don't rebuild them from utilities.
+
+## Background pattern
+
+- Home only: the full pattern behind the hero, and `.dot-surface` as a quiet echo in the contact panel. Other pages stay plain.
+- Dots and wires share a 24px grid. Wire coordinates are measured from the horizontal centre: `x = 24n`, `y = 24n + 12`.
+- Wires start behind the opaque "Recent work" panel and show from `lg` up. If that panel moves or changes size, check they still emerge from its edges.
+- Colours are the `--pattern-*` tokens. Keep dots fainter behind text.
+
+## Micro-interactions
+
+Each one should give feedback or show how something works.
+
+| Interaction | Where |
+| --- | --- |
+| Pulses travel along wires; dots light up near the cursor | `SystemPattern.astro` |
+| Request hops through the flow chips on card hover or focus | `.flow-step` in `global.css` |
+| Underline slides to the current nav item between pages | `nav-underline` view transition in `global.css` |
+| Copy email: icon becomes a tick, label says "Copied" | `ContactSection.astro`, `.copy-btn` |
+| Buttons compress on press; arrows nudge in their direction | `global.css`, `group-hover` utilities |
+
+- 150 to 300ms for feedback. Animate `transform`, `opacity` and colour.
+- Prefer CSS. Use a small `<script>` before a React island, and add no animation library.
+- Honour `prefers-reduced-motion` (global guard at the end of `global.css`). Content must be visible without JavaScript.
+- No scroll-triggered fade-ins: they delay content.
+- Don't use Tailwind `delay-*` to stagger entrances. It sets `transition-delay`, which makes hovers lag.

@@ -22,6 +22,14 @@ const { title, description, publishedDate, authors, tags } = Astro.props;
 <!doctype html>
 <html lang="en">
 	<head>
+		<!-- Set the theme before first paint so dark mode never flashes white -->
+		<script is:inline>
+			(() => {
+				const saved = localStorage.getItem("theme");
+				const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+				document.documentElement.classList.toggle("dark", dark);
+			})();
+		</script>
 		<BaseHead title={title} description={description} publishedDate={publishedDate} authors={authors} tags={tags} />
 	</head>
 	<body class="font-sans antialiased min-h-screen flex flex-col bg-white dark:bg-slate-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">

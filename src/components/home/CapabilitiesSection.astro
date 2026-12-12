@@ -23,7 +23,7 @@ const job = experience[0];
 ---
 
 <section class="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8">
-  <h2 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">What I <span class="gradient-text">build</span></h2>
+  <h2 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">What I build</h2>
   <p class="mt-2 text-gray-600 dark:text-gray-400 max-w-2xl">End to end: the screen, the API, the database and the third-party integrations, with the production debugging that comes after launch.</p>
 
   <div class="mt-8 grid md:grid-cols-3 gap-4">
@@ -33,7 +33,7 @@ const job = experience[0];
         <p class="mt-1 font-mono text-xs text-blue-600 dark:text-blue-400">{c.stack}</p>
         <ul class="mt-4 space-y-2 text-sm text-gray-700 dark:text-gray-300">
           {c.points.map((p) => (
-            <li class="flex gap-2"><span class="text-gray-400">—</span>{p}</li>
+            <li class="flex gap-3"><span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-blue-500" aria-hidden="true"></span>{p}</li>
           ))}
         </ul>
       </div>
@@ -47,6 +47,6 @@ const job = experience[0];
       <span class="font-mono text-xs text-gray-400">{job.period}</span>
     </div>
     <p class="mt-3 text-gray-300 leading-relaxed">{job.summary}</p>
-    <a href="/my-resume" class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-blue-300 hover:text-blue-200">Full experience →</a>
+    <a href="/my-resume" class="group mt-4 inline-flex items-center gap-1 text-sm font-medium text-blue-300 hover:text-blue-200">Full experience <span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span></a>
   </div>
 </section>

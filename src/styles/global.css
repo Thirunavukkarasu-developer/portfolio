@@ -27,6 +27,12 @@
     --color-border: #e5e7eb;
     --color-border-hover: #d1d5db;
 
+    /* Home page pattern (SystemPattern.astro, .dot-surface) */
+    --pattern-dot: #d5dbe5;
+    --pattern-wire: #dfe5ee;
+    --pattern-node: #b4c0d2;
+    --pattern-lit: #3b82f6;
+
     /* Shadows */
     --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
@@ -42,6 +48,13 @@
     --color-text-muted: #94a3b8;
     --color-border: #334155;
     --color-border-hover: #475569;
+
+    --pattern-dot: #263349;
+    --pattern-wire: #22304a;
+    --pattern-node: #435472;
+    --pattern-lit: #60a5fa;
+
+    color-scheme: dark;
 
     --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
     --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
@@ -267,6 +280,138 @@ body {
     box-shadow: var(--shadow-lg);
 }
 
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6875rem 1.25rem;
+    border: 1px solid var(--color-border-hover);
+    border-radius: 0.5rem;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-weight: 600;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-secondary:hover {
+    border-color: var(--color-text);
+}
+
+/* Every button gives a small press response */
+.btn-primary:active,
+.btn-secondary:active,
+.copy-btn:active {
+    transform: scale(0.97);
+    transition-duration: 0.08s;
+}
+
+/* ===== Micro-interactions ===== */
+:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+}
+
+/* Project card: on hover or keyboard focus, a request "travels" through the flow chips */
+@keyframes flow-hop {
+    40% {
+        border-color: var(--color-accent);
+        color: var(--color-accent);
+        transform: translateY(-2px);
+    }
+}
+
+.group:hover .flow-step,
+.group:focus-within .flow-step {
+    animation: flow-hop 0.5s ease-out calc(var(--step) * 0.16s) both;
+}
+
+/* Nav: underline marks the current page and slides between pages (view transition) */
+@media (min-width: 48rem) {
+    .nav-link[aria-current="page"]::after {
+        content: "";
+        position: absolute;
+        inset: auto 0.75rem 0.125rem;
+        height: 2px;
+        border-radius: 1px;
+        background: currentColor;
+        view-transition-name: nav-underline;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+::view-transition-group(nav-underline) {
+    animation-duration: 0.3s;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.18s;
+}
+
+/* Copy-to-clipboard button: icon swaps to a tick that draws itself */
+.copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--color-border-hover);
+    border-radius: 0.5rem;
+    background-color: var(--color-bg);
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.copy-btn:hover,
+.copy-btn.is-copied {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+.copy-idle {
+    transition: opacity 0.15s ease;
+}
+
+.copy-done {
+    opacity: 0;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.3s ease;
+}
+
+.is-copied .copy-idle {
+    opacity: 0;
+}
+
+.is-copied .copy-done {
+    opacity: 1;
+    stroke-dashoffset: 0;
+}
+
+/* Quiet echo of the hero grid, faded away from the text */
+.dot-surface {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.dot-surface::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle, var(--pattern-dot) 1px, transparent 1.5px) 0 0 / 24px 24px;
+    -webkit-mask-image: linear-gradient(to left, #000, transparent 70%);
+    mask-image: linear-gradient(to left, #000, transparent 70%);
+}
+
 /* Accent text - clean solid color instead of gradient */
 .gradient-text {
     color: var(--color-primary);
@@ -367,4 +512,20 @@ body {
 .dark .prose :not(pre)>code {
     background-color: rgba(220, 38, 38, 0.15) !important;
     color: #fca5a5 !important;
+}
+
+/* ===== Reduced motion ===== */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }

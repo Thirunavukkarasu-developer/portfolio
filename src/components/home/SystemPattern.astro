@@ -1,0 +1,153 @@
+---
+// Home page background: a dot grid with "wires" that run out from behind the
+// proof panel and carry small request pulses. Purely decorative.
+//
+// Geometry: the dot grid and the SVG share one origin (horizontal centre, top)
+// and a 24px cell. Keep wire coordinates at x = 24n and y = 24n + 12 so they
+// land exactly on dots.
+const wires = [
+  // From the bottom of the proof panel, out to the right edge
+  { d: "M168 492 V672 Q168 684 180 684 H1920", delay: "0s" },
+  { d: "M264 492 V624 Q264 636 276 636 H1920", delay: "-3.2s" },
+  { d: "M360 492 V576 Q360 588 372 588 H612 Q624 588 624 576 V360 Q624 348 636 348 H1920", delay: "-5.5s" },
+  // From the side of the panel
+  { d: "M432 204 H564 Q576 204 576 192 V144 Q576 132 588 132 H1920", delay: "-1.6s" },
+  // Left margin, stops short of the headline
+  { d: "M-528 396 H-588 Q-600 396 -600 384 V288 Q-600 276 -612 276 H-1920", delay: "-4.3s" },
+];
+const nodes = [[168, 588], [264, 636], [624, 468], [576, 168], [-528, 396], [-600, 324]];
+---
+
+<div class="system-pattern" aria-hidden="true" data-system-pattern>
+  <div class="system-dots"></div>
+  <div class="system-dots system-dots-lit"></div>
+  <svg class="system-wires" width="3840" height="900" viewBox="-1920 0 3840 900" fill="none">
+    {wires.map((w) => (
+      <>
+        <path class="wire" d={w.d} />
+        <path class="wire-pulse" d={w.d} pathLength="100" style={`animation-delay:${w.delay}`} />
+      </>
+    ))}
+    {nodes.map(([x, y]) => <circle class="wire-node" cx={x} cy={y} r="3.5" />)}
+  </svg>
+</div>
+
+<style>
+  .system-pattern {
+    --cell: 24px;
+    position: absolute;
+    inset: -5rem 0 auto; /* cancels <main>'s pt-20 so the grid sits under the nav */
+    height: 900px;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+    mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  }
+
+  /* Fixed-width layers centred with left/margin: the browser snaps the box to a
+     whole pixel, so dots stay round at odd viewport widths. */
+  .system-dots,
+  .system-wires {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 3840px;
+    max-width: none;
+    height: 100%;
+    margin-left: -1920px;
+  }
+
+  .system-dots {
+    background-image: radial-gradient(circle, var(--pattern-dot) 1px, transparent 1.5px);
+    background-size: var(--cell) var(--cell);
+    background-position: 12px 0;
+    opacity: 0.55;
+  }
+
+  /* Second grid in the accent colour, revealed only around the pointer. */
+  .system-dots-lit {
+    /* --mx is measured from the horizontal centre, which is 1920px into this layer */
+    --spot: radial-gradient(circle 200px at calc(1920px + var(--mx, 0px)) var(--my, -400px), #000, transparent);
+    background-image: radial-gradient(circle, var(--pattern-lit) 1.5px, transparent 2px);
+    -webkit-mask-image: var(--spot);
+    mask-image: var(--spot);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .system-pattern.is-active .system-dots-lit {
+    opacity: 1;
+  }
+
+  .system-wires {
+    display: none;
+  }
+
+  .wire {
+    stroke: var(--pattern-wire);
+  }
+
+  .wire-node {
+    fill: var(--color-bg);
+    stroke: var(--pattern-node);
+    stroke-width: 1.5;
+  }
+
+  .wire-pulse {
+    stroke: var(--pattern-lit);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-dasharray: 4 200;
+    stroke-dashoffset: 5;
+    animation: wire-travel 8s linear infinite;
+  }
+
+  @keyframes wire-travel {
+    to {
+      stroke-dashoffset: -101;
+    }
+  }
+
+  /* Below lg the proof panel stacks under the text, so wires have no anchor. */
+  @media (min-width: 64rem) {
+    .system-wires {
+      display: block;
+    }
+
+    /* Full strength at the sides, quieter behind the headline and body text. */
+    .system-dots:not(.system-dots-lit) {
+      opacity: 1;
+      -webkit-mask-image: var(--text-fade);
+      mask-image: var(--text-fade);
+      --text-fade: linear-gradient(to right, #000 1340px, rgb(0 0 0 / 0.35) 1440px, rgb(0 0 0 / 0.35) 1900px, #000 2020px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wire-pulse {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const pattern = document.querySelector<HTMLElement>("[data-system-pattern]");
+  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  if (pattern && canHover) {
+    let frame = 0;
+    window.addEventListener("pointermove", (e) => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const box = pattern.getBoundingClientRect();
+        const y = e.clientY - box.top;
+        pattern.classList.toggle("is-active", y < box.height);
+        pattern.style.setProperty("--mx", `${Math.round(e.clientX - box.left - box.width / 2)}px`);
+        pattern.style.setProperty("--my", `${y}px`);
+      });
+    }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", () => pattern.classList.remove("is-active"));
+  }
+</script>

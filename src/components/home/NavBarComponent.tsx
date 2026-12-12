@@ -5,15 +5,9 @@ function NavBarComponent({ currentPath }: { currentPath: string }) {
   const [isDark, setIsDark] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  // Initialize dark mode from localStorage or system preference
+  // The inline script in Layout.astro has already applied the theme; mirror it here.
   useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    
-    if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
-      setIsDark(true);
-      document.documentElement.classList.add("dark");
-    }
+    setIsDark(document.documentElement.classList.contains("dark"));
   }, []);
 
   // Handle scroll for navbar styling
@@ -21,7 +15,8 @@ function NavBarComponent({ currentPath }: { currentPath: string }) {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
     };
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -40,7 +35,10 @@ function NavBarComponent({ currentPath }: { currentPath: string }) {
   };
 
   const isActive = (route: string) =>
-    currentPath === route || currentPath.startsWith(route + "/")
+    currentPath === route || currentPath.startsWith(route + "/");
+
+  const linkColor = (route: string) =>
+    isActive(route)
       ? "text-blue-600 dark:text-blue-400 font-semibold"
       : "text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400";
 
@@ -55,10 +53,10 @@ function NavBarComponent({ currentPath }: { currentPath: string }) {
   return (
     <nav 
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled 
-          ? "bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shadow-md" 
-          : "bg-white dark:bg-slate-900"
-      } border-b border-gray-200/50 dark:border-gray-700/50`}
+        isScrolled || isOpen
+          ? "bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-gray-200/70 dark:border-slate-700/70"
+          : "border-transparent"
+      } border-b`}
     >
       <div className="max-w-5xl flex flex-wrap items-center justify-between mx-auto py-4 px-5 md:px-7 lg:px-8">
         {/* Logo */}
@@ -156,17 +154,17 @@ function NavBarComponent({ currentPath }: { currentPath: string }) {
         {/* Menu Items */}
         <div
           className={`${
-            isOpen ? "max-h-96 opacity-100" : "max-h-0 md:max-h-none opacity-0 md:opacity-100"
+            isOpen ? "max-h-96 opacity-100" : "max-h-0 md:max-h-none opacity-0 md:opacity-100 invisible md:visible"
           } w-full md:block md:w-auto overflow-hidden transition-all duration-300 ease-in-out md:order-1`}
           id="navbar-default"
         >
-          <ul className="font-medium flex flex-col p-4 md:p-0 mt-4 border border-gray-100 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-slate-800 md:flex-row md:space-x-1 rtl:space-x-reverse md:mt-0 md:border-0 md:bg-transparent">
+          <ul className="font-medium flex flex-col p-4 md:p-0 mt-4 border border-gray-100 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-slate-800 md:flex-row md:space-x-1 rtl:space-x-reverse md:mt-0 md:border-0 md:bg-transparent md:dark:bg-transparent">
             {navItems.map((item) => (
               <li key={item.href}>
                 <a
                   href={item.href}
-                  className={`block py-2 px-3 rounded-lg transition-all duration-300 ${isActive(item.href)} hover:bg-gray-100 dark:hover:bg-gray-700 md:hover:bg-gray-100/50 md:dark:hover:bg-gray-700/50`}
-                  aria-current={currentPath === item.href ? "page" : undefined}
+                  className={`nav-link relative block py-2 px-3 rounded-lg transition-all duration-300 ${linkColor(item.href)} hover:bg-gray-100 dark:hover:bg-gray-700 md:hover:bg-gray-100/50 md:dark:hover:bg-gray-700/50`}
+                  aria-current={isActive(item.href) ? "page" : undefined}
                 >
                   {item.label}
                 </a>

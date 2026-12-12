@@ -1,0 +1,37 @@
+# UI/UX feedback log
+
+The owner's feedback on the site, newest first. Read it before design work; add to it whenever new feedback arrives.
+
+**Adding an entry:** record what the owner said (quoted or closely paraphrased), what changed, and a status: `open`, `done, awaiting review`, `approved` or `rejected`. Only the owner approves. Keep rejected ideas so they aren't proposed again. Put an agent's own ideas under "Suggestions", never under feedback.
+
+## 2026-12-12: Modern, clean refresh
+
+**Owner said**
+
+- "Improve my portfolio website like modern and clean"
+- "Update some pattern background on home page"
+- "Add some micro interaction if possible"
+- Keep a skill file so future AI agents have a reference for the portfolio, and keep UI/UX feedback in a `.md` file as part of the workflow
+
+**Changed** (status: done, awaiting review)
+
+- Home background: dot grid with wires, travelling pulses and a cursor highlight
+- Micro-interactions: project flow chips, sliding nav underline, copy-email button, button press
+- Cleaner home page: single-colour section headings, writing as a list, contact as one panel, aligned project cards
+- Fixes found on the way: white flash when loading dark mode, grey box behind the dark nav, squeezed footer and fixed 2025 year, lagging card hovers on Blogs and Contact, hidden placeholder articles in the home page HTML, closed mobile menu reachable by keyboard
+
+## Suggestions (from agents, not yet requested)
+
+- Social share image: `og:image` and `twitter:image` in `BaseHead.astro` point to profile pages, not image files, so link previews have no picture.
+
+## Entry template
+
+```md
+## YYYY-MM-DD: Short title
+
+**Owner said**
+- "..."
+
+**Changed** (status: open)
+- ...
+```

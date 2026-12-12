@@ -4,12 +4,16 @@ import CapabilitiesSection from "./CapabilitiesSection.astro";
 import ContactSection from "./ContactSection.astro";
 import HeroSection from "./HeroSection.astro";
 import ProjectSection from "./ProjectSection.astro";
+import SystemPattern from "./SystemPattern.astro";
 ---
 
-<div class="space-y-24 md:space-y-28 pt-10 md:pt-16">
+<div class="relative isolate">
+  <SystemPattern />
+  <div class="space-y-24 md:space-y-28 pt-10 md:pt-16">
     <HeroSection />
     <ProjectSection />
     <CapabilitiesSection />
     <BlogSection />
     <ContactSection />
+  </div>
 </div>

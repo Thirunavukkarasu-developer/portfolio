@@ -37,8 +37,9 @@ const socials = [
           See case studies
           <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
         </a>
-        <a href="/Thirunavukkarasu_E.pdf" download="Thirunavukkarasu_E_Resume.pdf" class="inline-flex items-center gap-2 rounded-lg border border-gray-300 dark:border-slate-600 px-5 py-3 font-semibold text-gray-800 dark:text-gray-200 hover:border-gray-900 dark:hover:border-gray-300 transition-colors">
+        <a href="/Thirunavukkarasu_E.pdf" download="Thirunavukkarasu_E_Resume.pdf" class="btn-secondary group">
           Download resume
+          <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-y-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" /></svg>
         </a>
       </div>
 
@@ -50,7 +51,7 @@ const socials = [
     </div>
 
     <!-- Proof panel -->
-    <div class="animate-fade-in-up rounded-2xl border border-gray-200 dark:border-slate-700 bg-gray-50/70 dark:bg-slate-800/40 p-6">
+    <div class="animate-fade-in-up rounded-2xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-[#131d33] shadow-sm p-6">
       <p class="font-mono text-[11px] uppercase tracking-widest text-gray-500 dark:text-gray-400">Recent work at a glance</p>
       <dl class="mt-4 divide-y divide-gray-200 dark:divide-slate-700">
         {proof.map((p) => (
