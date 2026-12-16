@@ -30,7 +30,7 @@ const job = experience[0];
     {capabilities.map((c) => (
       <div class="rounded-2xl border border-gray-200 dark:border-slate-700 p-6">
         <h3 class="font-semibold text-gray-900 dark:text-white">{c.title}</h3>
-        <p class="mt-1 font-mono text-xs text-blue-600 dark:text-blue-400">{c.stack}</p>
+        <p class="mt-1 font-mono text-xs leading-relaxed text-gray-500 dark:text-gray-400">{c.stack}</p>
         <ul class="mt-4 space-y-2 text-sm text-gray-700 dark:text-gray-300">
           {c.points.map((p) => (
             <li class="flex gap-3"><span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-blue-500" aria-hidden="true"></span>{p}</li>
@@ -41,12 +41,15 @@ const job = experience[0];
   </div>
 
   <!-- Experience snapshot -->
-  <div class="mt-6 rounded-2xl bg-gray-900 dark:bg-slate-800 text-white p-6 md:p-8">
-    <div class="flex flex-col md:flex-row md:items-baseline md:justify-between gap-2">
-      <h3 class="text-lg font-semibold">{job.role} · <span class="text-blue-300">{job.company}</span></h3>
-      <span class="font-mono text-xs text-gray-400">{job.period}</span>
+  <div class="mt-4 grid gap-4 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-8 rounded-2xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800/40 p-6 md:p-8">
+    <div>
+      <p class="font-mono text-[11px] uppercase tracking-widest text-gray-500 dark:text-gray-400">Currently</p>
+      <p class="mt-2 font-mono text-xs text-gray-500 dark:text-gray-400">{job.period}</p>
     </div>
-    <p class="mt-3 text-gray-300 leading-relaxed">{job.summary}</p>
-    <a href="/my-resume" class="group mt-4 inline-flex items-center gap-1 text-sm font-medium text-blue-300 hover:text-blue-200">Full experience <span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span></a>
+    <div>
+      <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{job.role} · {job.company}</h3>
+      <p class="mt-2 text-gray-600 dark:text-gray-300 leading-relaxed">{job.summary}</p>
+      <a href="/my-resume" class="group mt-4 inline-flex items-center gap-1 text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300">Full experience <span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span></a>
+    </div>
   </div>
 </section>

@@ -26,8 +26,8 @@ const flow = project.caseStudy?.layers.map((l) => l.nodes[0].label) ?? [];
       <div class="mt-3 flex flex-wrap items-center gap-1.5 text-xs" aria-label="System flow">
         {flow.map((step, i) => (
           <span class="inline-flex items-center gap-1.5">
+            {i > 0 && <span class="text-gray-400 dark:text-slate-500" aria-hidden="true">→</span>}
             <span class="flow-step rounded-md border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 py-1 text-gray-700 dark:text-gray-300" style={`--step:${i}`}>{step}</span>
-            {i < flow.length - 1 && <span class="text-gray-400" aria-hidden="true">→</span>}
           </span>
         ))}
       </div>

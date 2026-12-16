@@ -4,7 +4,20 @@ The owner's feedback on the site, newest first. Read it before design work; add 
 
 **Adding an entry:** record what the owner said (quoted or closely paraphrased), what changed, and a status: `open`, `done, awaiting review`, `approved` or `rejected`. Only the owner approves. Keep rejected ideas so they aren't proposed again. Put an agent's own ideas under "Suggestions", never under feedback.
 
-## 2026-12-12: Show that I develop with AI
+## 2026-12-16: Senior UI/UX review
+
+**Owner said**
+
+- "Check my portfolio, I want to improve ui ux like senior ui ux designer. Check current design and update the ui ux if needed."
+
+**Changed** (status: done, awaiting review)
+
+- Home order: case studies now come straight after the hero, and "Follow a payment" follows them as a zoom into one project. Recruiters see proof of work one scroll sooner, which matters most on phones, where the explorer is very tall
+- Proof row under the hero: larger display numbers with dividers, two columns on phones; the label is now the `dt` and the number the `dd`
+- Project card flow chips: the arrow now sits before each chip, so a wrapped row no longer ends in a dangling arrow
+- "What I build": the near-black experience slab became a quiet bordered panel with a "Currently" label, the only heavy block on the light page. Stack lines are grey, so blue keeps meaning link or traced path
+
+
 
 **Owner said**
 
