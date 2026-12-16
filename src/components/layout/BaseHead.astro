@@ -10,6 +10,9 @@ export interface Props {
 const { title, description, publishedDate, authors, tags } = Astro.props;
 
 const siteDescription = description;
+// Made from src/pages/og-image.astro with `npm run og:image`.
+const shareImage = new URL("/og-image.png", "https://thiruna.com").href;
+const shareImageAlt = "I design and ship production apps, plus the backends behind them. E. Thirunavukkarasu, Senior Full Stack Developer.";
 const pageTitle = title;
 ---
 
@@ -30,16 +33,15 @@ const pageTitle = title;
    <meta property="twitter:url" content={Astro.url} />
    <meta property="twitter:title" content={pageTitle} />
    <meta property="twitter:description" content={siteDescription} />
-    <meta
-      property="twitter:image"
-      content="https://x.com/Thiruna71130029/photo"
-    />
+   <meta property="twitter:image" content={shareImage} />
+   <meta property="twitter:image:alt" content={shareImageAlt} />
 
     <!-- LinkedIn / Open Graph -->
-    <meta property="og:type" content="profile" />
+    <meta property="og:type" content={publishedDate ? "article" : "profile"} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={siteDescription} />
-    <meta property="og:image" content="https://www.linkedin.com/in/thiruna-developer" />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:alt" content={shareImageAlt} />
     <meta
       property="og:url"
       content={Astro.url}
@@ -51,6 +53,7 @@ const pageTitle = title;
 
    <meta property="og:image:width" content="1200" />
    <meta property="og:image:height" content="630" />
+   <meta property="og:image:type" content="image/png" />
 
    <meta property="profile:first_name" content="Thirunavukkarasu" />
    <meta property="profile:last_name" content="E." />

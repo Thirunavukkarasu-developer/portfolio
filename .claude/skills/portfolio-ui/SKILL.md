@@ -37,6 +37,7 @@ The owner wants HR and clients to know they develop with AI. Message: AI speeds 
 | Theme set before first paint | inline script in `src/layouts/Layout.astro` |
 | Blog posts | `src/content/blogs/*.md` |
 | Printable resume | `src/pages/resume.astro`, exported to `public/Thirunavukkarasu_E.pdf` |
+| Social preview image | `src/pages/og-image.astro`, exported to `public/og-image.png` with `npm run og:image` (reuses the hero demo, so re-export after hero changes) |
 
 Never invent metrics, clients or dates. Take facts from `src/data/portfolio/`; ask when one is missing.
 
@@ -83,7 +84,7 @@ The site's signature feature: press play and a request moves through the archite
 - It never autoplays. Without JavaScript it stays a full diagram and numbered list.
 - Node kinds are shown by icon. Blue means "on the traced path" and nothing else.
 - Node cards must stay opaque, because the line runs behind them.
-- On phones the controls stick to the bottom of the screen. Sticky breaks if an ancestor gets `overflow: hidden`.
+- On phones the controls stick to the bottom of the screen and show the current step, with previous and next buttons, so the step list is hidden there once the script runs. Sticky breaks if an ancestor gets `overflow: hidden`.
 
 ## Micro-interactions
 

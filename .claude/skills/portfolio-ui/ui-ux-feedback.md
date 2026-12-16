@@ -4,6 +4,18 @@ The owner's feedback on the site, newest first. Read it before design work; add 
 
 **Adding an entry:** record what the owner said (quoted or closely paraphrased), what changed, and a status: `open`, `done, awaiting review`, `approved` or `rejected`. Only the owner approves. Keep rejected ideas so they aren't proposed again. Put an agent's own ideas under "Suggestions", never under feedback.
 
+## 2026-12-16: Social preview image and shorter mobile explorer
+
+**Owner said**
+
+- Picked two of the proposed improvements: "Go ahead with the social preview image and shorter mobile explorer"
+
+**Changed** (status: done, awaiting review)
+
+- Social preview: `public/og-image.png` (1200×630), made from `src/pages/og-image.astro` with `npm run og:image` while the dev server runs. It reuses the real hero demo, so re-export after changing the hero. `og:image` and `twitter:image` now point at it, with alt text; blog posts are `og:type` article
+- System explorer on phones: the step list is hidden (only when JavaScript runs), because the sticky bar already shows the current step. Previous and next buttons and a "Step 2 of 5" readout replace it. About 550px shorter on the home page; desktop unchanged
+- Home explorer intro: "pick any step" became "step through it", which fits both layouts
+
 ## 2026-12-16: Senior UI/UX review
 
 **Owner said**
@@ -17,7 +29,7 @@ The owner's feedback on the site, newest first. Read it before design work; add 
 - Project card flow chips: the arrow now sits before each chip, so a wrapped row no longer ends in a dangling arrow
 - "What I build": the near-black experience slab became a quiet bordered panel with a "Currently" label, the only heavy block on the light page. Stack lines are grey, so blue keeps meaning link or traced path
 
-
+## 2026-12-12: Show that I develop with AI
 
 **Owner said**
 
@@ -75,7 +87,11 @@ The owner's feedback on the site, newest first. Read it before design work; add 
 
 ## Suggestions (from agents, not yet requested)
 
-- Social share image: `og:image` and `twitter:image` in `BaseHead.astro` point to profile pages, not image files, so link previews have no picture.
+- Real product screenshots in case studies (needs screenshots the owner may show)
+- A summary box (role, team, timeline, result) at the top of each case study (needs facts from the owner)
+- Trust signals: one or two real quotes, plus timezone overlap near the contact panel
+- Pin 2–3 posts in the home writing list so the newest off-topic post isn't first
+- Optional: a /uses page; a ⌘K command menu
 
 ## Entry template
 
