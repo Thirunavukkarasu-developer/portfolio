@@ -37,14 +37,14 @@ The input source is VCP feature code **`0x60`**. Each input has a numeric value:
 
 The RD280U's KVM is tied to the input source. When the input changes, the USB upstream (keyboard and mouse) moves with it. So one DDC command switches the screen **and** the peripherals.
 
-The trick: a laptop can only send DDC commands while it's connected to the monitor, and the shortcut is pressed on the laptop that **currently has** the screen and keyboard. So each machine only ever needs to do one thing: **hand the monitor to the other laptop.**
+The trick: a laptop can only send DDC commands while it's connected to the monitor, and the shortcut is pressed on the laptop that **currently has** the screen and keyboard. So each machine only ever needs to do one thing: **hand the monitor to the other laptop.** (The Mac side has one extra step, waking the HP's screen over SSH. [Section 1.2](#12-the-catch-a-blank-hp-screen) explains why.)
 
 ```
  MacBook (USB-C, 0x13)                        HP Ubuntu (HDMI, 0x11)
  ┌──────────────────────┐   Ctrl+Esc on Mac   ┌──────────────────────┐
  │ switch-to-hp.sh      │ ──────────────────▶ │                      │
- │ (m1ddc set input 17) │                     │ switch-to-mac.sh     │
- │                      │ ◀────────────────── │ (ddcutil setvcp 60   │
+ │ 1. ssh: wake HP      │                     │ switch-to-mac.sh     │
+ │ 2. m1ddc input 17    │ ◀────────────────── │ (ddcutil setvcp 60   │
  └──────────────────────┘   Ctrl+Esc on HP    │   0x13)              │
                                               └──────────────────────┘
 ```
@@ -90,7 +90,41 @@ m1ddc display 1 get luminance
 
 > If nothing comes back, enable **DDC/CI** in the monitor's on-screen menu (usually under *System*).
 
-### 1.2 The Mac script: `switch-to-hp.sh`
+### 1.2 The catch: a blank HP screen
+
+My first version of the Mac script was a single `m1ddc set input 17`. It worked, until the HP had been idle for a few minutes. Then pressing the shortcut did nothing.
+
+Here's what was happening. I polled the monitor's input every 1.5 seconds after switching while the HP's screen was off:
+
+```
+Writing 17
+t+1s input=17     <- switched to HDMI…
+t+3s input=17
+t+4s input=17
+t+6s input=15     <- no signal, monitor tries DisplayPort
+t+7s input=DDC communication failure: no valid reply
+t+9s input=19     <- and falls back to the Mac (USB-C)
+```
+
+When Ubuntu blanks the screen (idle or locked), the HP stops sending a signal over HDMI. The monitor sees an input with no signal, and its auto input selection moves on to the next input that has one: the Mac. From the Mac it looks as if nothing happened.
+
+The fix: **wake the HP's display first, then switch.** The HP is still running while the screen is blank, so the Mac can reach it over SSH and ask GNOME to turn the display back on.
+
+This needs **key-based SSH** from the Mac to the HP (no password prompt, since a hotkey can't type one), with a host alias in `~/.ssh/config`:
+
+```
+# ~/.ssh/config on the Mac
+Host hp-laptop
+    HostName 192.168.1.50      # the HP's IP or hostname
+    User your-ubuntu-user
+```
+
+```bash
+ssh-copy-id hp-laptop          # one-time: install your public key on the HP
+ssh -o BatchMode=yes hp-laptop true && echo "key login OK"
+```
+
+### 1.3 The Mac script: `switch-to-hp.sh`
 
 ```bash
 #!/bin/bash
@@ -98,29 +132,69 @@ m1ddc display 1 get luminance
 # KVM follows the input, so keyboard/mouse move to the HP too.
 # Input codes (VCP 0x60): Mac port reads 19 (0x13). HP_INPUT is the HP's port:
 #   HDMI = 17 (0x11), DisplayPort = 15 (0x0F), USB-C often 27 (0x1B)
+#
+# If the HP's screen is blanked (idle/locked), its HDMI sends no signal and the
+# monitor's auto-input jumps straight back to the Mac. So we first wake the HP's
+# display over SSH, wait for the HDMI signal, then switch.
 HP_INPUT="${HP_INPUT:-17}"
+HP_SSH="${HP_SSH:-hp-laptop}"    # SSH host alias of the HP (key-based login)
 M1DDC=/opt/homebrew/bin/m1ddc
 DISPLAY_ID=$($M1DDC display list | awk -F'[][]' '/RD280U/{print $2; exit}')
-$M1DDC display "${DISPLAY_ID:-1}" set input "$HP_INPUT"
+DISPLAY_ID="${DISPLAY_ID:-1}"
+
+# 1. Wake the HP's display (GNOME/Mutter). Fails fast if the HP is suspended/offline.
+WAS_ASLEEP=$(ssh -o BatchMode=yes -o ConnectTimeout=2 "$HP_SSH" '
+  export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus
+  DC="org.gnome.Mutter.DisplayConfig /org/gnome/Mutter/DisplayConfig org.gnome.Mutter.DisplayConfig"
+  mode=$(busctl --user get-property $DC PowerSaveMode | awk "{print \$2}")
+  busctl --user set-property $DC PowerSaveMode i 0
+  echo "$mode"' 2>/dev/null)
+
+if [ -z "$WAS_ASLEEP" ]; then
+  echo "HP not reachable over SSH (suspended or offline) - switching anyway"
+elif [ "$WAS_ASLEEP" != "0" ]; then
+  echo "HP display was off - woke it, waiting for HDMI signal"
+  sleep 2
+fi
+
+# 2. Switch the monitor (and KVM) to the HP.
+$M1DDC display "$DISPLAY_ID" set input "$HP_INPUT"
 ```
 
 Line by line:
 
 - **`HP_INPUT="${HP_INPUT:-17}"`**: the input the HP is plugged into (HDMI = 17). The `${VAR:-default}` form lets you override it without editing the file, for example `HP_INPUT=15 ./switch-to-hp.sh` if you move the HP to DisplayPort.
+- **`HP_SSH="${HP_SSH:-hp-laptop}"`**: the SSH alias from `~/.ssh/config`. Change it to match yours.
 - **`M1DDC=/opt/homebrew/bin/m1ddc`**: an absolute path. Hotkey daemons don't load your shell's `PATH`, so a bare `m1ddc` would fail when the hotkey runs it.
-- **`DISPLAY_ID=...`**: looks up the RD280U by name in `m1ddc display list` instead of hard-coding `1`. Display numbers can change when you plug in another screen or the lid is closed. The `awk -F'[][]'` splits on square brackets, so `[1] BenQ RD280U` gives `1`.
-- **`"${DISPLAY_ID:-1}"`**: falls back to display 1 if the name lookup fails.
-- **`set input "$HP_INPUT"`**: the actual DDC command. The screen goes to the HP and the KVM follows.
+- **`DISPLAY_ID=...`**: looks up the RD280U by name in `m1ddc display list` instead of hard-coding `1`. Display numbers can change when you plug in another screen or the lid is closed. The `awk -F'[][]'` splits on square brackets, so `[1] BenQ RD280U` gives `1`. If the lookup fails, it falls back to display 1.
+- **`ssh -o BatchMode=yes -o ConnectTimeout=2`**: `BatchMode` makes SSH fail instead of prompting for a password, which would hang the hotkey forever. `ConnectTimeout=2` caps the wait at 2 seconds if the HP is asleep or off the network.
+- **`DBUS_SESSION_BUS_ADDRESS=...`**: an SSH session isn't part of your desktop session. Pointing it at the user's D-Bus socket lets `busctl --user` talk to GNOME.
+- **`PowerSaveMode`**: a property of GNOME's display server (Mutter). `0` = display on, `3` = off. The script reads the current value first, so it knows whether the screen was blank, then sets it to `0` to wake the screen. This works on Wayland, where older tricks like `xset dpms force on` don't.
+- **`sleep 2`**: only when the screen was actually off. It gives the HP time to start sending a signal over HDMI before the monitor looks for one. If the screen was already on, the script skips the wait, so the shortcut stays fast.
+- **`$M1DDC ... set input "$HP_INPUT"`**: the actual DDC command. The screen goes to the HP and the KVM follows. If the HP was locked, you land on its lock screen and type your password with the shared keyboard.
 
 Make it executable and test it from the terminal:
 
 ```bash
 chmod +x ~/benq-kvm/switch-to-hp.sh
 ~/benq-kvm/switch-to-hp.sh
+# HP display was off - woke it, waiting for HDMI signal
 # Writing 17     <- the monitor should now show the HP
 ```
 
-### 1.3 Bind `Ctrl + Esc` with Hammerspoon
+To check the blank-screen fix specifically, turn the HP's display off from the Mac, then switch:
+
+```bash
+ssh hp-laptop 'export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus;
+  busctl --user set-property org.gnome.Mutter.DisplayConfig /org/gnome/Mutter/DisplayConfig \
+  org.gnome.Mutter.DisplayConfig PowerSaveMode i 3'
+sleep 4 && ~/benq-kvm/switch-to-hp.sh
+for i in 1 2 3 4 5 6; do sleep 1.5; m1ddc display 1 get input; done   # should stay 17
+```
+
+> **Suspend is a different case.** A suspended laptop can't answer SSH, so the Mac has no way to wake it. The script still tries to switch, but the monitor falls back to the Mac. The simple fix is to **keep the HP plugged in** and make sure Ubuntu doesn't suspend on idle while it's plugged in (*Settings → Power → Automatic Suspend → When Plugged In: off*). Ubuntu also doesn't suspend on lid close while an external monitor is connected.
+
+### 1.4 Bind `Ctrl + Esc` with Hammerspoon
 
 macOS has no built-in way to bind a global hotkey to a shell script from the command line. The Shortcuts app works, but you have to click through the GUI, and it pushes you toward three- and four-key combos. I used [Hammerspoon](https://www.hammerspoon.org/), a free Lua-scriptable automation app:
 
@@ -297,6 +371,8 @@ The simplest approach: on each laptop, read `getvcp 60` / `get input` while that
 | Script works in a terminal, fails from the hotkey | `PATH` isn't loaded. Use absolute paths (`/opt/homebrew/bin/m1ddc`). |
 | `ddcutil: Permission denied` / `No /dev/i2c devices` | User isn't in the `i2c` group, or you haven't logged out and in since adding it. |
 | Screen switches but the keyboard and mouse stay behind | In the monitor's on-screen menu, set which input the USB-C upstream is paired with and which input the USB-B upstream is paired with. |
+| Monitor switches to the HP, then jumps back to the Mac after ~5 s | The HP's screen was blank, so HDMI had no signal and the monitor's auto input moved on. The SSH wake step in `switch-to-hp.sh` fixes this. Check `ssh -o BatchMode=yes hp-laptop true` works without a password. |
+| Still jumps back, and the script prints "HP not reachable over SSH" | The HP is suspended, so it can't be woken remotely. Keep it plugged in and turn off *Automatic Suspend → When Plugged In*. |
 | Wrong input selected | Your input codes differ. See [Find your own input codes](#find-your-own-input-codes). |
 | `brew install skhd` fails asking for Xcode | Use Hammerspoon (prebuilt) instead, as in this post. |
 
@@ -306,7 +382,7 @@ The simplest approach: on each laptop, read `getvcp 60` / `get input` while that
 
 Two small scripts, one hotkey per machine, and the BenQ RD280U's KVM does the rest:
 
-- **macOS:** `m1ddc` + Hammerspoon → `Ctrl + Esc` hands the monitor to the HP
+- **macOS:** `m1ddc` + Hammerspoon → `Ctrl + Esc` wakes the HP's screen over SSH, then hands the monitor to it
 - **Ubuntu:** `ddcutil` + a GNOME custom shortcut → `Ctrl + Esc` hands it back to the Mac
 
 The same approach works for almost any DDC/CI-capable monitor with a KVM (Dell, LG, and others). Only the input codes change. You can extend the scripts too: a third laptop, a brightness hotkey (`m1ddc set luminance 60`, `ddcutil setvcp 10 60`), or a "focus mode" that dims the screen. The monitor menu never has to come out again.
