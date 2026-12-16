@@ -1,9 +1,9 @@
 ---
 import { getCollection, render } from "astro:content";
-import Layout from "../../layouts/Layout.astro";
-import ViewCount from "../../components/blog/ViewCount";
-import ClapButton from "../../components/blog/ClapButton";
-import Comments from "../../components/blog/Comments";
+import Layout from "@/layouts/Layout.astro";
+import ViewCount from "@/components/blog/ViewCount";
+import ClapButton from "@/components/blog/ClapButton";
+import Comments from "@/components/blog/Comments";
 
 const API_BASE = import.meta.env.PUBLIC_API_BASE_URL || "";
 const GISCUS_REPO = import.meta.env.PUBLIC_GISCUS_REPO || "";

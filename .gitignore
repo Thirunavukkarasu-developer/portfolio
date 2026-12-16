@@ -4,6 +4,9 @@ dist/
 # generated types
 .astro/
 
+# local Cloudflare Worker state
+.wrangler/
+
 # dependencies
 node_modules/
 

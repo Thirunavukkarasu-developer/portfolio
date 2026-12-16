@@ -1,104 +1,5 @@
-// ─────────────────────────────────────────────────────────────
-// Single source of truth for the portfolio site AND the resume.
-// Edit facts here; /, /projects, /projects/[slug], /my-resume and
-// /resume (the print/PDF version) all read from this file.
-// ─────────────────────────────────────────────────────────────
+import type { Project } from "./types";
 
-export type NodeKind = "client" | "service" | "data" | "external" | "device";
-
-export interface ArchNode {
-  label: string;
-  detail?: string;
-  kind: NodeKind;
-}
-
-export interface ArchLayer {
-  name: string;
-  nodes: ArchNode[];
-}
-
-export interface Flow {
-  title: string;
-  steps: string[];
-}
-
-export interface Decision {
-  title: string;
-  why: string;
-}
-
-export interface CaseStudy {
-  /** One-line problem statement: what the business needed. */
-  problem: string;
-  /** What I personally owned. */
-  role: string;
-  /** Left → right: who calls whom. */
-  layers: ArchLayer[];
-  /** Numbered end-to-end flows through the system. */
-  flows: Flow[];
-  /** Key design decisions / trade-offs and why. */
-  decisions: Decision[];
-}
-
-export interface Project {
-  slug: string;
-  title: string;
-  company?: string;
-  category: string;
-  /** My role, for projects outside a listed employer. */
-  role?: string;
-  period?: string;
-  description: string;
-  highlights?: string[];
-  image?: string;
-  tags: string[];
-  liveUrl?: string;
-  githubUrl?: string;
-  featured?: boolean;
-  caseStudy?: CaseStudy;
-}
-
-export interface Experience {
-  company: string;
-  role: string;
-  period: string;
-  location?: string;
-  summary: string;
-  highlights: string[];
-  stack: string[];
-}
-
-// ── Profile ──────────────────────────────────────────────────
-export const profile = {
-  name: "Thirunavukkarasu E",
-  headline: "Senior Full Stack Developer",
-  tagline: "React · React Native · Node.js · TypeScript",
-  // TODO(confirm): first project Apr 2018, so "7+" is conservative.
-  yearsExperience: "7+",
-  // TODO(confirm): add your city so recruiters and screening tools can match location filters.
-  location: "India · Open to remote",
-  email: "thiruna.developer@gmail.com",
-  // TODO(optional): add a phone number for the PDF resume, e.g. "+91 9xxxx xxxxx".
-  phone: "",
-  website: "thiruna.com",
-  linkedin: "linkedin.com/in/thiruna-developer",
-  github: "github.com/Thirunavukkarasu-developer",
-  summary:
-    "Senior Full Stack Developer with 7+ years building production web, mobile and backend systems with React, React Native, Node.js and TypeScript. Shipped card-present payments (Stripe Terminal M2) in two React Native apps, built a multi-tenant Node.js messaging backend (email campaigns, Twilio SMS, Klaviyo sync), and led an Angular 9 → 17 SSR upgrade. Strong in system design, performance tuning, production debugging, observability and mobile app security.",
-};
-
-export const skillGroups: { name: string; items: string[] }[] = [
-  { name: "Languages", items: ["TypeScript", "JavaScript (ES6+)", "SQL", "GraphQL", "HTML5", "CSS3"] },
-  { name: "Frontend", items: ["React", "Next.js", "Angular (SSR / Universal)", "RxJS", "Tailwind CSS", "Material UI", "Responsive UI"] },
-  { name: "Mobile", items: ["React Native", "iOS", "Android", "React Query", "Realm", "NativeWind", "Electron"] },
-  { name: "Backend", items: ["Node.js", "Express.js", "REST APIs", "Socket.IO", "Apollo GraphQL", "Job scheduling", "Webhooks"] },
-  { name: "Databases", items: ["PostgreSQL", "MySQL", "MongoDB", "Multi-tenant data design"] },
-  { name: "Payments & Integrations", items: ["Stripe (Terminal, Connect, PaymentIntents)", "Twilio", "Klaviyo", "Amazon SES", "Gmail / Microsoft 365 SMTP", "Google Maps & Routes API", "Shopify API", "Zoom / MS Teams / Webex APIs"] },
-  { name: "DevOps & Quality", items: ["Git", "GitHub", "Docker", "AWS", "CI/CD", "Sentry", "TrackJS", "Jira", "Agile / Scrum"] },
-  { name: "Engineering", items: ["System design", "Performance optimization", "SSR caching", "Framework migration", "Production debugging", "Mobile app security"] },
-];
-
-// ── Projects ─────────────────────────────────────────────────
 export const projects: Project[] = [
   {
     slug: "mobile-pos",
@@ -153,19 +54,43 @@ export const projects: Project[] = [
         {
           title: "Split-tender checkout",
           steps: [
-            "Staff adds items by barcode, quick keys or product search; the app builds the cart.",
-            "The cashier picks a tender (cash, check, saved card, M2 reader, hand-key, house account, gift certificate or store credit) for all or part of the balance.",
-            "For a card, the API creates a Stripe PaymentIntent on the store's Connect account, with the invoice details attached as metadata.",
-            "The M2 reader collects the card. A partial approval leaves the remainder open for the next tender.",
-            "Once the balance reaches zero, the invoice is finalised and printed, emailed or sent by SMS.",
+            {
+              text: "Staff adds items by barcode, quick keys or product search; the app builds the cart.",
+              path: ["Barcode scanner", "React Native POS"],
+            },
+            {
+              text: "The cashier picks a tender (cash, check, saved card, M2 reader, hand-key, house account, gift certificate or store credit) for all or part of the balance.",
+              path: ["React Native POS", "Checkout state"],
+            },
+            {
+              text: "For a card, the API creates a Stripe PaymentIntent on the store's Connect account, with the invoice details attached as metadata.",
+              path: ["Checkout state", "Store API (Node.js)", "Stripe Terminal + Connect"],
+            },
+            {
+              text: "The M2 reader collects the card. A partial approval leaves the remainder open for the next tender.",
+              path: ["Stripe M2 reader", "React Native POS", "Checkout state"],
+            },
+            {
+              text: "Once the balance reaches zero, the invoice is finalised and printed, emailed or sent by SMS.",
+              path: ["Checkout state", "Store API (Node.js)", "Email / SMS / Print"],
+            },
           ],
         },
         {
           title: "Reader connection",
           steps: [
-            "The app discovers readers over Bluetooth and registers them to the store's Stripe location.",
-            "Before connecting, it checks the battery and any pending mandatory firmware update.",
-            "It reconnects automatically after drops, so the cashier never re-pairs mid-sale.",
+            {
+              text: "The app discovers readers over Bluetooth and registers them to the store's Stripe location.",
+              path: ["Stripe M2 reader", "React Native POS", "Stripe Terminal + Connect"],
+            },
+            {
+              text: "Before connecting, it checks the battery and any pending mandatory firmware update.",
+              path: ["React Native POS", "Stripe M2 reader"],
+            },
+            {
+              text: "It reconnects automatically after drops, so the cashier never re-pairs mid-sale.",
+              path: ["React Native POS", "Stripe M2 reader"],
+            },
           ],
         },
       ],
@@ -238,12 +163,31 @@ export const projects: Project[] = [
         {
           title: "Route lifecycle",
           steps: [
-            "The driver opens the assigned route, and the app asks the server for the route's current step.",
-            "Load sheet: confirm what is on the truck, with a printable PDF.",
-            "Vehicle inspection: a multi-step checklist ending in a signature.",
-            "Start odometer and drive timer.",
-            "Stop-by-stop deliveries: proof of delivery, bottle returns, gift-certificate serials scanned and validated, and optional Quick Sale on the M2 reader.",
-            "Route summary: end odometer, drive time and a printable route sheet.",
+            {
+              text: "The driver opens the assigned route, and the app asks the server for the route's current step.",
+              path: ["Driver app", "Route step machine", "Store API (Node.js)"],
+            },
+            {
+              text: "Load sheet: confirm what is on the truck, with a printable PDF.",
+              path: ["Driver app", "Route step machine"],
+            },
+            {
+              text: "Vehicle inspection: a multi-step checklist ending in a signature.",
+              path: ["Driver app", "Route step machine"],
+            },
+            {
+              text: "Start odometer and drive timer.",
+              path: ["Driver app", "Route step machine"],
+            },
+            {
+              text: "Stop-by-stop deliveries: proof of delivery, bottle returns, gift-certificate serials scanned and validated, and optional Quick Sale on the M2 reader.",
+              path: ["Driver app", "Route step machine", "Store API (Node.js)"],
+              also: ["Stripe M2 reader"],
+            },
+            {
+              text: "Route summary: end odometer, drive time and a printable route sheet.",
+              path: ["Driver app", "Route step machine"],
+            },
           ],
         },
       ],
@@ -317,19 +261,43 @@ export const projects: Project[] = [
         {
           title: "Scheduled campaign send",
           steps: [
-            "The scheduler wakes and finds the campaigns due in each store's own time zone.",
-            "It takes a per-store lock. Locks left by a crashed worker are detected and recovered.",
-            "It loads recipients from that store's database and sends them in batches.",
-            "Each batch goes through the store's provider (SES, SMTP, Gmail or Microsoft 365) over a pooled, throttled connection.",
-            "It records results per recipient. Transactional email uses its own path, so it never queues behind the campaign.",
+            {
+              text: "The scheduler wakes and finds the campaigns due in each store's own time zone.",
+              path: ["Campaign scheduler", "MySQL per tenant"],
+            },
+            {
+              text: "It takes a per-store lock. Locks left by a crashed worker are detected and recovered.",
+              path: ["Campaign scheduler"],
+            },
+            {
+              text: "It loads recipients from that store's database and sends them in batches.",
+              path: ["MySQL per tenant", "Campaign scheduler"],
+            },
+            {
+              text: "Each batch goes through the store's provider (SES, SMTP, Gmail or Microsoft 365) over a pooled, throttled connection.",
+              path: ["Campaign scheduler", "SES / SMTP / Gmail / M365"],
+            },
+            {
+              text: "It records results per recipient. Transactional email uses its own path, so it never queues behind the campaign.",
+              path: ["Campaign scheduler", "MySQL per tenant"],
+            },
           ],
         },
         {
           title: "SMS delivery tracking",
           steps: [
-            "The API sends the SMS through Twilio with a status-callback URL.",
-            "Twilio posts delivered, failed or undelivered events to the webhook.",
-            "The webhook updates the message record in the right tenant DB, which feeds bounce and failure reporting.",
+            {
+              text: "The API sends the SMS through Twilio with a status-callback URL.",
+              path: ["Express + Socket.IO", "Twilio · Klaviyo · Stripe"],
+            },
+            {
+              text: "Twilio posts delivered, failed or undelivered events to the webhook.",
+              path: ["Twilio · Klaviyo · Stripe", "Provider webhooks"],
+            },
+            {
+              text: "The webhook updates the message record in the right tenant DB, which feeds bounce and failure reporting.",
+              path: ["Provider webhooks", "Tenant resolver", "MySQL per tenant"],
+            },
           ],
         },
       ],
@@ -401,11 +369,26 @@ export const projects: Project[] = [
         {
           title: "Page request",
           steps: [
-            "A request hits Express, which gives it a request id and resolves the tenant from the domain.",
-            "Bots asking for static files or unknown paths get an early 404, before any Angular rendering.",
-            "Angular renders the page. API calls go through the tenant's LRU cache, and the request id is passed to the API.",
-            "Responses are embedded with TransferState, so the browser hydrates without fetching the same data again.",
-            "Routes that only make sense in the browser (account, cart) skip SSR and render on the client.",
+            {
+              text: "A request hits Express, which gives it a request id and resolves the tenant from the domain.",
+              path: ["Shoppers", "Express gateway"],
+            },
+            {
+              text: "Bots asking for static files or unknown paths get an early 404, before any Angular rendering.",
+              path: ["Search bots", "Express gateway"],
+            },
+            {
+              text: "Angular renders the page. API calls go through the tenant's LRU cache, and the request id is passed to the API.",
+              path: ["Express gateway", "Angular SSR render", "LRU HTTP cache", "Store API (Node.js)"],
+            },
+            {
+              text: "Responses are embedded with TransferState, so the browser hydrates without fetching the same data again.",
+              path: ["Angular SSR render", "Shoppers"],
+            },
+            {
+              text: "Routes that only make sense in the browser (account, cart) skip SSR and render on the client.",
+              path: ["Shoppers"],
+            },
           ],
         },
       ],
@@ -480,9 +463,18 @@ export const projects: Project[] = [
         {
           title: "Offline dive log",
           steps: [
-            "The diver logs a dive on the boat, and it is written to Realm immediately.",
-            "The sync layer pushes pending entries when the connection returns.",
-            "An instructor signs off the entry, which then syncs back to the diver's device.",
+            {
+              text: "The diver logs a dive on the boat, and it is written to Realm immediately.",
+              path: ["Diver / instructor app", "Realm local DB"],
+            },
+            {
+              text: "The sync layer pushes pending entries when the connection returns.",
+              path: ["Realm local DB", "Sync queue", "REST API"],
+            },
+            {
+              text: "An instructor signs off the entry, which then syncs back to the diver's device.",
+              path: ["Diver / instructor app", "REST API", "Realm local DB"],
+            },
           ],
         },
       ],
@@ -550,10 +542,23 @@ export const projects: Project[] = [
         {
           title: "Running a session",
           steps: [
-            "An admin creates a session and picks the meeting platform.",
-            "The API creates or links the meeting on that platform and stores it in MongoDB.",
-            "Attendees join from the web app or the Electron desktop app.",
-            "Attendance and session data feed the admin reports.",
+            {
+              text: "An admin creates a session and picks the meeting platform.",
+              path: ["Admin dashboard", "Node.js API"],
+            },
+            {
+              text: "The API creates or links the meeting on that platform and stores it in MongoDB.",
+              path: ["Node.js API", "Zoom · Google Meet", "Node.js API", "MongoDB"],
+            },
+            {
+              text: "Attendees join from the web app or the Electron desktop app.",
+              path: ["React web app"],
+              also: ["Electron desktop app"],
+            },
+            {
+              text: "Attendance and session data feed the admin reports.",
+              path: ["MongoDB", "Node.js API", "Admin dashboard"],
+            },
           ],
         },
       ],
@@ -616,29 +621,6 @@ export const projects: Project[] = [
   },
 ];
 
-// ── Experience (used on /my-resume and the PDF) ───────────────
-export const experience: Experience[] = [
-  {
-    company: "Kliotech",
-    role: "Senior Full Stack Developer",
-    // TODO(confirm): inferred from the Smart FDS dates on the old resume. Set the real start date.
-    period: "Jan 2025 – Present",
-    summary:
-      "Built and maintained five production products for retail, delivery and dive-training clients: two React Native field apps, a React Native POS, a multi-tenant Node.js backend and an Angular SSR storefront.",
-    highlights: [
-      "Shipped Stripe Terminal (M2) card-present payments in two React Native apps (iOS/Android), with Stripe Connect, firmware handling and split-tender checkout across 8 payment types",
-      "Designed a multi-tenant Node.js email campaign engine with per-store locks, stale-lock recovery and time-zone-aware batching, so transactional email is never blocked by large campaigns",
-      "Resolved a production email outage (Gmail '454 Too many login attempts') by redesigning SMTP connection pooling, timeouts and throttling",
-      "Integrated Twilio SMS with delivery-status webhooks, and built a resumable Klaviyo sync for contacts, suppressions and metrics with full reconciliation",
-      "Led the Angular 9 → 17 upgrade of a multi-tenant SSR storefront. Cut SSR CPU load with a per-tenant LRU cache, TransferState and early bot 404s, and removed SSR crashes",
-      "Built the delivery-route lifecycle for a React Native driver app with server-driven resume, and fixed map ANR freezes on long routes",
-      "Fixed all penetration-test findings in a React Native app (root/jailbreak detection, secure wipe, snapshot protection) and set up Sentry with PII scrubbing; crash events per affected user fell from 4.2 to 2.7",
-    ],
-    stack: ["React Native", "TypeScript", "Node.js", "Express", "Angular", "Stripe Terminal", "MySQL", "GraphQL", "Twilio", "Klaviyo", "Sentry"],
-  },
-];
-
-/** Earlier work listed on the resume under "Earlier Projects". */
 export const earlierWork = projects.filter((p) => !p.company && p.period);
 
 export const featuredProjects = projects.filter((p) => p.featured);
