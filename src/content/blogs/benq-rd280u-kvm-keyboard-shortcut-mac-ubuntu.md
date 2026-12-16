@@ -4,7 +4,7 @@ publishedDate: 2026-12-16
 draft: false
 authors:
 - thiruna
-description: "Stop reaching for the monitor's buttons. Use DDC/CI (m1ddc on macOS, ddcutil on Ubuntu) plus Hammerspoon and GNOME custom shortcuts to switch the BenQ RD280U input and its built-in KVM between two laptops with Ctrl+Esc."
+description: "Stop reaching for the monitor's buttons. Use DDC/CI (m1ddc on macOS, ddcutil on Ubuntu) plus Hammerspoon and GNOME custom shortcuts to switch the BenQ RD280U input and its built-in KVM between two laptops with Ctrl+Esc, plus a sharp, low-latency remote desktop from the Mac to Ubuntu over Tailscale."
 popularTags: macOS, Ubuntu, Developer Productivity
 ---
 
@@ -336,6 +336,172 @@ gsettings list-recursively | grep -i "<Control>Escape"
 
 ---
 
+## Part 3: Bonus: remote desktop from the Mac to the HP (at home or away)
+
+The shortcut covers the times I'm at the desk. When I'm not, on the sofa or away from home, I still need the Ubuntu machine. Ubuntu already includes an RDP server (GNOME Remote Desktop), and Microsoft's free **Windows App** on the Mac connects to it. Add **Tailscale**, and the same connection works from anywhere without opening a single port on the router.
+
+```
+ MacBook (Windows App)  ── RDP over Tailscale (WireGuard) ──▶  HP Ubuntu (GNOME Remote Desktop)
+                            direct on home Wi-Fi, encrypted       port 3389, shares your live session
+                            peer-to-peer when away
+```
+
+### 3.1 Turn on GNOME Remote Desktop (Ubuntu)
+
+GNOME has three remote desktop modes. I use **desktop sharing**: you connect to the session that's already running on the HP, with the same apps and windows you left open. On recent Ubuntu, `gnome-remote-desktop` is installed already; it's just turned off.
+
+The GUI route: **Settings → System → Remote Desktop → Desktop Sharing**. Turn on *Desktop Sharing* and *Remote Control*, then set a username and password.
+
+Or do it from a terminal, which also works over SSH:
+
+```bash
+# Needed when running over SSH so the commands reach your desktop session
+export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus
+
+# 1. A self-signed TLS certificate (RDP connections are encrypted)
+D=~/.local/share/gnome-remote-desktop; mkdir -p $D
+openssl req -new -newkey rsa:2048 -days 3650 -nodes -x509 \
+  -subj "/CN=$(hostname)" -out $D/rdp-tls.crt -keyout $D/rdp-tls.key
+chmod 600 $D/rdp-tls.key
+grdctl rdp set-tls-cert $D/rdp-tls.crt
+grdctl rdp set-tls-key  $D/rdp-tls.key
+
+# 2. RDP login: a separate password from your Ubuntu login, so pick a strong one
+grdctl rdp set-credentials your-rdp-user 'a-long-random-password'
+
+# 3. Allow keyboard/mouse control (the default is view-only), then enable
+grdctl rdp disable-view-only
+grdctl rdp enable
+systemctl --user enable --now gnome-remote-desktop
+
+# 4. Check
+grdctl status          # RDP: Status: enabled, View-only: no
+ss -ltn | grep 3389    # the server is listening
+```
+
+What each step does:
+
+- **TLS certificate:** RDP refuses to start without one. A self-signed certificate is fine for your own machines. Windows App shows a "certificate not verified" warning the first time; accept it once.
+- **`set-credentials`:** the username and password the Mac sends. They're stored in the GNOME keyring, not in your Ubuntu account.
+- **`disable-view-only`:** without this you can watch the HP's screen but not type or click.
+- **`systemctl --user enable --now`:** a **user** service, so it starts each time you log in on the HP.
+
+> **The HP must be logged in.** Desktop sharing attaches to a running session, so if the HP has rebooted and is at the login screen, there's nothing to connect to. A locked screen is fine: you see the lock screen remotely and unlock it there. Keeping the HP plugged in, which you already do for the monitor switching, means it never suspends.
+
+### 3.2 Reach it from anywhere with Tailscale
+
+[Tailscale](https://tailscale.com/) builds a private WireGuard network between your devices. Install it on both machines, sign in with the same account, and each device gets a stable `100.x.y.z` address.
+
+```bash
+# Ubuntu
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up
+tailscale ip -4                     # e.g. 100.64.10.20, the address the Mac will use
+
+# Is it installed and running?
+tailscale version
+systemctl is-active tailscaled      # active
+systemctl is-enabled tailscaled     # enabled = starts on boot
+```
+
+On the Mac, install the Tailscale app and sign in. Then check the path between the two:
+
+```bash
+tailscale ping hp-ubuntu
+# pong from hp-ubuntu (100.64.10.20) via 192.168.1.50:41641 in 4ms   <- "via <LAN IP>" = direct
+tailscale status | grep hp-ubuntu
+# ... active; direct 192.168.1.50:41641                                <- not "relay"
+```
+
+Why I use the Tailscale address even at home:
+
+- **One address everywhere.** On the same Wi-Fi, Tailscale connects directly over the LAN (4 ms in my case). Away from home, it connects peer-to-peer through NAT. You never switch between two saved connections.
+- **Nothing exposed.** Port 3389 is never forwarded on the router. Only your own Tailscale devices can reach it. **Never put RDP directly on the internet**; bots scan for it all day.
+
+### 3.3 The Mac client: Windows App
+
+```bash
+brew install --cask windows-app     # Microsoft's RDP client (formerly "Microsoft Remote Desktop")
+```
+
+Add the HP as a **saved PC**, not as a double-clicked `.rdp` file. Windows App can't store a password for `.rdp` files, so with a file it asks for the password on every connection:
+
+1. **+ → Add PC**
+2. **PC name:** the HP's Tailscale IP (`100.64.10.20`)
+3. **Credentials → Add credentials:** the RDP username and password from step 3.1. They're saved in the macOS Keychain, so no more prompts.
+4. **Friendly name:** `HP Ubuntu`
+5. **Display:** see the next section. These settings make the biggest difference to quality.
+
+### 3.4 Making it sharp and fast
+
+My first connection worked but looked bad: black bars, huge blurry icons, and noticeable lag. Three separate fixes, in the order I found them:
+
+**1. Black bars and stretched picture → use extend mode**
+
+By default GNOME **mirrors** the HP's own laptop screen. Mine is 1920×1080 at 125% scaling, so the Mac received a small 16:9 picture and stretched it to fill a 3:2 monitor. In **extend** mode, GNOME instead creates a **virtual monitor sized to the Windows App window**:
+
+```bash
+gsettings set org.gnome.desktop.remote-desktop.rdp screen-share-mode extend
+# back to mirroring: ... screen-share-mode mirror-primary
+```
+
+Reconnect for it to take effect. One catch: the virtual screen sits **beside** the laptop's own screen. Windows already open there stay there, so press `Super` for the overview and drag one across if you need it. New windows open on the remote screen.
+
+**2. Lag → let the GPU encode the video**
+
+RDP sends your screen as an H.264 video stream. GNOME can encode it on the GPU through VA-API, but the logs showed it had fallen back to the CPU:
+
+```bash
+journalctl --user -u gnome-remote-desktop --since "-30min" | grep -i vaapi
+# [RDP] Did not initialize VAAPI: Failed to initialize VA display: unknown libva error
+```
+
+The HP has Intel UHD 620 graphics, and Ubuntu didn't include the Intel VA-API driver (`iHD`). Install it and reconnect:
+
+```bash
+sudo apt install -y intel-media-va-driver-non-free vainfo
+vainfo | grep -i driver        # Intel iHD driver ...
+journalctl --user -u gnome-remote-desktop --since "-5min" | grep -i vaapi
+# [HWAccel.VAAPI] Successfully initialized VAAPI 1.23 with vendor: Intel iHD driver ...
+```
+
+> Older Intel GPUs (before Broadwell) use `i965-va-driver` instead. AMD GPUs use `mesa-va-drivers`.
+
+**3. Soft, blurry text → turn on "Optimize for Retina displays"**
+
+With Retina optimization **off**, Windows App asks for a screen at the Mac's *point* size (1920×1280), and macOS then doubles every pixel to fill the 3840×2560 panel. That's where the blur comes from. Turn it **on**:
+
+**Windows App → (tile) ⋯ → Configure… → Display**
+- **Resolution:** Default for this display
+- **Optimize for Retina displays:** **on**
+- **Update the session resolution on resize:** on
+
+You can check the result on the HP:
+
+```bash
+gdbus call --session --dest org.gnome.Mutter.DisplayConfig \
+  --object-path /org/gnome/Mutter/DisplayConfig \
+  --method org.gnome.Mutter.DisplayConfig.GetCurrentState | grep -o "Meta-0.\{0,60\}"
+# The virtual monitor (Meta-0) should now be 3840x2560 at scale 2.0
+```
+
+3840×2560 at 200% scaling matches the BenQ pixel for pixel: the same size as on the Mac, at full sharpness. This only works smoothly because the GPU is now doing the encoding. Without fix 2, this many pixels would bury the CPU.
+
+If it ever feels heavy, especially on a weak connection away from home, use a **window instead of full screen**. Fewer pixels to encode, and text stays sharp.
+
+### Remote desktop troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Can't connect at all | Is the HP logged in? Run `grdctl status`; you want *Unit status: active*. Run `ss -ltn \| grep 3389`. From the Mac, `nc -z <tailscale-ip> 3389`. |
+| Password prompt every time | You opened an `.rdp` file. Add a saved PC with credentials instead (3.3). |
+| Black bars, big blurry UI | `screen-share-mode extend` (3.4, fix 1) |
+| Laggy, HP fan spinning | GPU encoding is off. Install the VA-API driver (3.4, fix 2). |
+| Soft text | Turn on *Optimize for Retina displays* (3.4, fix 3) |
+| Slow only when away from home | `tailscale status` shows `relay` instead of `direct`, or your home upload is the limit. Use a smaller window. |
+
+---
+
 ## Find your own input codes
 
 Input values differ between monitor models and sometimes between firmware versions. Don't guess; ask the monitor:
@@ -384,5 +550,6 @@ Two small scripts, one hotkey per machine, and the BenQ RD280U's KVM does the re
 
 - **macOS:** `m1ddc` + Hammerspoon → `Ctrl + Esc` wakes the HP's screen over SSH, then hands the monitor to it
 - **Ubuntu:** `ddcutil` + a GNOME custom shortcut → `Ctrl + Esc` hands it back to the Mac
+- **Away from the desk:** GNOME Remote Desktop + Tailscale + Windows App → the full Ubuntu desktop on the Mac, sharp and smooth, from anywhere
 
 The same approach works for almost any DDC/CI-capable monitor with a KVM (Dell, LG, and others). Only the input codes change. You can extend the scripts too: a third laptop, a brightness hotkey (`m1ddc set luminance 60`, `ddcutil setvcp 10 60`), or a "focus mode" that dims the screen. The monitor menu never has to come out again.
