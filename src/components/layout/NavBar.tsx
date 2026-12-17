@@ -54,7 +54,7 @@ function NavBar({ currentPath }: { currentPath: string }) {
     <nav 
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled || isOpen
-          ? "bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-gray-200/70 dark:border-slate-700/70"
+          ? "bg-[#f5f5f7]/85 dark:bg-slate-900/85 backdrop-blur-md border-gray-200/70 dark:border-slate-700/70"
           : "border-transparent"
       } border-b`}
     >

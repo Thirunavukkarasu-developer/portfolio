@@ -28,7 +28,7 @@ const job = experience[0];
 
   <div class="mt-8 grid md:grid-cols-3 gap-4">
     {capabilities.map((c) => (
-      <div class="rounded-2xl border border-gray-200 dark:border-slate-700 p-6">
+      <div class="rounded-2xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-transparent p-6">
         <h3 class="font-semibold text-gray-900 dark:text-white">{c.title}</h3>
         <p class="mt-1 font-mono text-xs leading-relaxed text-gray-500 dark:text-gray-400">{c.stack}</p>
         <ul class="mt-4 space-y-2 text-sm text-gray-700 dark:text-gray-300">
@@ -41,7 +41,7 @@ const job = experience[0];
   </div>
 
   <!-- Experience snapshot -->
-  <div class="mt-4 grid gap-4 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-8 rounded-2xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800/40 p-6 md:p-8">
+  <div class="mt-4 grid gap-4 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-8 rounded-2xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-6 md:p-8">
     <div>
       <p class="font-mono text-[11px] uppercase tracking-widest text-gray-500 dark:text-gray-400">Currently</p>
       <p class="mt-2 font-mono text-xs text-gray-500 dark:text-gray-400">{job.period}</p>

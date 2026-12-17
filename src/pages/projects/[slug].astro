@@ -63,11 +63,11 @@ const meta = [project.company, project.category, project.period].filter(Boolean)
 
     <!-- Problem / Role -->
     <section class="grid md:grid-cols-2 gap-4 mb-16">
-      <div class="rounded-2xl border border-gray-200 dark:border-slate-700 p-6">
+      <div class="rounded-2xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-transparent p-6">
         <h2 class="font-mono text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400">The problem</h2>
         <p class="mt-3 text-gray-800 dark:text-gray-200 leading-relaxed">{cs.problem}</p>
       </div>
-      <div class="rounded-2xl border border-gray-200 dark:border-slate-700 p-6">
+      <div class="rounded-2xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-transparent p-6">
         <h2 class="font-mono text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400">My role</h2>
         <p class="mt-3 text-gray-800 dark:text-gray-200 leading-relaxed">{cs.role}</p>
       </div>
@@ -85,7 +85,7 @@ const meta = [project.company, project.category, project.period].filter(Boolean)
       <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Key design decisions</h2>
       <div class="grid md:grid-cols-2 gap-4">
         {cs.decisions.map((d) => (
-          <div class="rounded-2xl bg-gray-50 dark:bg-slate-800/60 p-6">
+          <div class="rounded-2xl border border-gray-200 dark:border-transparent bg-white dark:bg-slate-800/60 p-6">
             <h3 class="font-semibold text-gray-900 dark:text-white">{d.title}</h3>
             <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{d.why}</p>
           </div>

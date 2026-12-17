@@ -4,6 +4,18 @@ The owner's feedback on the site, newest first. Read it before design work; add 
 
 **Adding an entry:** record what the owner said (quoted or closely paraphrased), what changed, and a status: `open`, `done, awaiting review`, `approved` or `rejected`. Only the owner approves. Keep rejected ideas so they aren't proposed again. Put an agent's own ideas under "Suggestions", never under feedback.
 
+## 2026-12-17: Light grey page background
+
+**Owner said**
+
+- "Use body bg #f5f5f7 for better content view"
+
+**Changed** (status: done, awaiting review)
+
+- Light mode: body is now #f5f5f7 (new `--color-page` token); `--color-bg` stays white as the surface colour for buttons, the hero phone and diagram nodes. Dark mode unchanged
+- Panels that were transparent or `gray-50` are now white so they stand out: capability cards and the "Currently" panel, contact panel, system explorer, case study problem/role and decision cards, the /projects footer panel and the /contact panel
+- Scrolled nav and the background pattern's wire nodes match the new grey
+
 ## 2026-12-17: App screens on the home page
 
 **Owner said**

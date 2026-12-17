@@ -19,7 +19,7 @@ for (const flow of flows)
       if (!labels.has(name)) throw new Error(`Flow "${flow.title}" refers to unknown node "${name}"`);
 ---
 
-<system-explorer class="block rounded-2xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-[#131d33] p-4 sm:p-6">
+<system-explorer class="block rounded-2xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-[#131d33] p-4 sm:p-6">
   <ArchitectureDiagram layers={layers} />
 
   <div class="controls mt-6 flex flex-wrap items-center gap-3 border-t border-gray-200 dark:border-slate-700 pt-5" data-controls hidden>

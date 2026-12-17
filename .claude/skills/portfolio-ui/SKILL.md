@@ -55,6 +55,7 @@ Never invent metrics, clients or dates. Take facts from `src/data/portfolio/`; a
 ## Visual rules
 
 - **Colour:** one accent, blue (`blue-600` light, `blue-400` dark), on neutrals. Green is only for the availability badge. Use `slate` for dark borders and surfaces.
+- **Page and surfaces (light):** the body is `--color-page` (#f5f5f7); cards and panels sit on it in white (`bg-white`, or `--color-bg` in CSS) with a `gray-200` border. Don't put `bg-gray-50`/`gray-100` panels straight on the page: they vanish into it. Dark mode uses slate-900 for both.
 - **Both themes:** every colour needs a dark value. Dark mode is the `.dark` class on `<html>`.
 - **Type:** Host Grotesk (`--font-display`) for `h1`, `h2` and large numbers; Roboto for everything else; Roboto Mono only for small metadata. The resume stays all Roboto to match its PDF. One blue phrase (`.gradient-text`) in a page's `h1`; section `h2`s stay a single colour, in sentence case.
 - **Layout:** `max-w-5xl mx-auto px-5 sm:px-6 lg:px-8`. Sections are `space-y-24 md:space-y-28` apart. Cards `rounded-2xl`, buttons `rounded-lg`.
