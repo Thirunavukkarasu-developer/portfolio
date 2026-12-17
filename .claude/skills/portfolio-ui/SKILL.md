@@ -32,6 +32,8 @@ The owner wants HR and clients to know they develop with AI. Message: AI speeds 
 | Hero: 3D checkout demo | `src/components/home/HeroDemo.astro` |
 | Home background pattern | `src/components/home/SystemPattern.astro` |
 | Playable architecture diagram | `src/components/project/SystemExplorer.astro` (player), `ArchitectureDiagram.astro` (boxes) |
+| Home "Apps I've shipped" (screens, right after the hero) | `src/components/home/AppShowcase.astro`, shows every project with `screens` |
+| Case study screenshots ("Inside the app") | `src/components/project/ScreenGallery.astro`, images in `src/assets/screens/<slug>/`, listed in `screens` in `projects.ts` |
 | Project card (home and /projects) | `src/components/project/ProjectCard.astro` |
 | Nav and theme toggle (React island) | `src/components/layout/NavBar.tsx` |
 | Theme set before first paint | inline script in `src/layouts/Layout.astro` |
@@ -85,6 +87,12 @@ The site's signature feature: press play and a request moves through the archite
 - Node kinds are shown by icon. Blue means "on the traced path" and nothing else.
 - Node cards must stay opaque, because the line runs behind them.
 - On phones the controls stick to the bottom of the screen and show the current step, with previous and next buttons, so the step list is hidden there once the script runs. Sticky breaks if an ancestor gets `overflow: hidden`.
+
+## Screenshots
+
+- Only screens with example data. Before adding one, look for real names, emails, phone numbers or client logos, and leave it out if you find any.
+- Order them as a user moves through the app; one short label and one caption each, plus real alt text.
+- Keep one aspect ratio per gallery (the frame and arrow overlay assume 16:10). Scale sources to 1920px wide; Astro makes the AVIF/WebP sizes.
 
 ## Micro-interactions
 

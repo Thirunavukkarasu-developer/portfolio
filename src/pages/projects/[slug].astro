@@ -1,6 +1,7 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import SystemExplorer from "@/components/project/SystemExplorer.astro";
+import ScreenGallery from "@/components/project/ScreenGallery.astro";
 import { caseStudies, type Project } from "@/data/portfolio";
 
 export const prerender = true;
@@ -51,6 +52,15 @@ const meta = [project.company, project.category, project.period].filter(Boolean)
       </div>
     </header>
 
+    <!-- Screens: show the product before explaining it -->
+    {project.screens && (
+      <section class="mb-16" aria-labelledby="screens-heading">
+        <h2 id="screens-heading" class="text-2xl font-bold text-gray-900 dark:text-white">Inside the app</h2>
+        <p class="mt-2 mb-6 text-gray-600 dark:text-gray-400">Real screens, in the order people use them. Shown with example data.</p>
+        <ScreenGallery screens={project.screens} name={project.title} />
+      </section>
+    )}
+
     <!-- Problem / Role -->
     <section class="grid md:grid-cols-2 gap-4 mb-16">
       <div class="rounded-2xl border border-gray-200 dark:border-slate-700 p-6">
@@ -96,7 +106,7 @@ const meta = [project.company, project.category, project.period].filter(Boolean)
           ))}
         </ul>
         {project.company && (
-          <p class="mt-6 text-xs text-gray-500 dark:text-gray-500">This is client work, so the source code is private. The diagrams are simplified and show no confidential details.</p>
+          <p class="mt-6 text-xs text-gray-500 dark:text-gray-500">This is client work, so the source code is private. The diagrams are simplified and show no confidential details{project.screens && ", and the screenshots use example data, not real customers"}.</p>
         )}
       </section>
     )}

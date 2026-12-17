@@ -1,0 +1,98 @@
+---
+// Home: the real apps, screen by screen, right after the hero.
+// A switch picks the app; each app's gallery steps through its screens.
+// Without JavaScript both apps are shown, one after the other.
+import ScreenGallery from "@/components/project/ScreenGallery.astro";
+import { projects } from "@/data/portfolio";
+
+const apps = projects.filter((p) => p.screens?.length);
+const company = apps[0]?.company;
+// Short names for the switch.
+const shortName: Record<string, string> = {
+  "mobile-pos": "Mobile POS",
+  "driver-delivery-app": "Driver app",
+};
+---
+
+{apps.length > 0 && (
+  <section id="apps" class="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8" aria-labelledby="apps-heading">
+    <app-showcase class="block">
+      <div class="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h2 id="apps-heading" class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">Apps I've shipped</h2>
+          <p class="mt-2 max-w-2xl text-gray-600 dark:text-gray-400">
+            React Native apps I built{company && ` at ${company}`}, used by store staff and delivery drivers on tablets and phones. Real screens with example data.
+          </p>
+        </div>
+
+        <div class="inline-flex self-start md:self-auto shrink-0 rounded-lg border border-gray-200 dark:border-slate-700 bg-gray-100 dark:bg-slate-800/60 p-1" role="tablist" aria-label="Choose an app" data-switch hidden>
+          {apps.map((app, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`app-tab-${app.slug}`}
+              aria-controls={`app-panel-${app.slug}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+              class="rounded-md px-3.5 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-400 transition-colors duration-150 hover:text-gray-900 dark:hover:text-white aria-selected:bg-white aria-selected:text-gray-900 aria-selected:shadow-sm dark:aria-selected:bg-slate-700 dark:aria-selected:text-white"
+              data-app-tab
+            >
+              {shortName[app.slug] ?? app.title}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="space-y-16" data-panels>
+        {apps.map((app) => (
+          <div id={`app-panel-${app.slug}`} aria-labelledby={`app-tab-${app.slug}`} data-app-panel>
+            <div class="mb-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{app.title}</h3>
+              <a href={`/projects/${app.slug}`} class="group inline-flex items-center gap-1 text-sm font-medium text-blue-600 dark:text-blue-400">
+                How it's built
+                <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+              </a>
+            </div>
+            <ScreenGallery screens={app.screens!} name={app.title} eager={false} />
+          </div>
+        ))}
+      </div>
+    </app-showcase>
+  </section>
+)}
+
+<script>
+  class AppShowcase extends HTMLElement {
+    connectedCallback() {
+      const tabs = [...this.querySelectorAll<HTMLButtonElement>("[data-app-tab]")];
+      const panels = [...this.querySelectorAll<HTMLElement>("[data-app-panel]")];
+      if (tabs.length < 2) return;
+
+      this.querySelector<HTMLElement>("[data-switch]")!.hidden = false;
+      this.querySelector<HTMLElement>("[data-panels]")!.classList.remove("space-y-16");
+      panels.forEach((p) => p.setAttribute("role", "tabpanel"));
+
+      const select = (i: number, focus = false) => {
+        tabs.forEach((t, n) => {
+          t.setAttribute("aria-selected", String(n === i));
+          t.tabIndex = n === i ? 0 : -1;
+        });
+        panels.forEach((p, n) => (p.hidden = n !== i));
+        if (focus) tabs[i].focus();
+      };
+
+      tabs.forEach((t, i) => {
+        t.addEventListener("click", () => select(i));
+        t.addEventListener("keydown", (e) => {
+          const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+          if (!d) return;
+          e.preventDefault();
+          select((i + d + tabs.length) % tabs.length, true);
+        });
+      });
+
+      select(0);
+    }
+  }
+  customElements.define("app-showcase", AppShowcase);
+</script>

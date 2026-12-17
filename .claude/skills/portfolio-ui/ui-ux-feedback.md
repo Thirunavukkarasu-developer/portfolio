@@ -4,6 +4,31 @@ The owner's feedback on the site, newest first. Read it before design work; add 
 
 **Adding an entry:** record what the owner said (quoted or closely paraphrased), what changed, and a status: `open`, `done, awaiting review`, `approved` or `rejected`. Only the owner approves. Keep rejected ideas so they aren't proposed again. Put an agent's own ideas under "Suggestions", never under feedback.
 
+## 2026-12-17: App screens on the home page
+
+**Owner said**
+
+- "Inside the app looks ok, but I needed for home page. HR or clients mostly land in home page."
+
+**Changed** (status: done, awaiting review)
+
+- Home: new "Apps I've shipped" section straight after the hero (`home/AppShowcase.astro`). A Mobile POS / Driver app switch (tabs with arrow-key support), then the same screen gallery as the case studies, plus a "How it's built" link to each case study. Without JavaScript both apps are shown one after the other
+- Home screens load lazily, so the hero stays the first thing to load
+- Section order is now hero → apps → case studies → follow a payment → …
+
+## 2026-12-17: Real app screenshots in case studies
+
+**Owner said**
+
+- "Can you check the screenshots in below folder and try to showcase on my portfolio for better ui ux" (the Play Store screenshot folders for the POS and driver apps)
+
+**Changed** (status: done, awaiting review)
+
+- New "Inside the app" section near the top of the Mobile POS and Driver App case studies: screens in a tablet frame, in the order people use them, with numbered tabs (styled like the flow chips), previous/next arrows from `sm` up, swipe on phones and arrow keys. Click a screen to open it full size. Without JavaScript it is a plain swipeable strip
+- POS: catalogue, order, payment, store menu. Driver: routes, load sheet, inspection, route map, delivery stop. Only example-data screens were used. Left out: Invoice History, Invoice Details and Search Customer (a real colleague's name, email and phone), the login screen (client logo only) and the `Screenshot_*` files (Android home screen)
+- Sources are scaled to 1920px in `src/assets/screens/<slug>/`; Astro serves AVIF/WebP at 480–1600px
+- To confirm: captions describe what each screen shows; check they match how the apps are really used. Also confirm the client is fine with the product UI being shown
+
 ## 2026-12-16: Social preview image and shorter mobile explorer
 
 **Owner said**
@@ -87,7 +112,6 @@ The owner's feedback on the site, newest first. Read it before design work; add 
 
 ## Suggestions (from agents, not yet requested)
 
-- Real product screenshots in case studies (needs screenshots the owner may show)
 - A summary box (role, team, timeline, result) at the top of each case study (needs facts from the owner)
 - Trust signals: one or two real quotes, plus timezone overlap near the contact panel
 - Pin 2–3 posts in the home writing list so the newest off-topic post isn't first

@@ -1,4 +1,13 @@
 import type { Project } from "./types";
+import posCatalogue from "@/assets/screens/mobile-pos/catalogue.png";
+import posOrder from "@/assets/screens/mobile-pos/order.png";
+import posPayment from "@/assets/screens/mobile-pos/payment.png";
+import posStoreMenu from "@/assets/screens/mobile-pos/store-menu.png";
+import driverRoutes from "@/assets/screens/driver-delivery-app/routes.png";
+import driverLoadSheet from "@/assets/screens/driver-delivery-app/load-sheet.png";
+import driverInspection from "@/assets/screens/driver-delivery-app/inspection.png";
+import driverRouteMap from "@/assets/screens/driver-delivery-app/route-map.png";
+import driverDeliveryStop from "@/assets/screens/driver-delivery-app/delivery-stop.png";
 
 export const projects: Project[] = [
   {
@@ -16,6 +25,32 @@ export const projects: Project[] = [
     ],
     tags: ["React Native", "Stripe Terminal", "NativeWind", "TypeScript"],
     featured: true,
+    screens: [
+      {
+        src: posCatalogue,
+        label: "Catalogue",
+        alt: "Tablet POS home: product search, category filters, a grid of products with prices, and an empty order panel.",
+        caption: "Find products by search, barcode scan or category, in a 4, 5 or 6 column grid.",
+      },
+      {
+        src: posOrder,
+        label: "Order",
+        alt: "Two items in the order panel with quantity steppers, subtotal, discount, tax, bottle returns and a Checkout button.",
+        caption: "Build the order for a customer, with discounts, tax and bottle returns, before checkout.",
+      },
+      {
+        src: posPayment,
+        label: "Payment",
+        alt: "Payment dialog with tabs for credit card, manual card, cash, check, house account, in-store credit and gift certificate, a cash keypad and a 'Payment complete' banner.",
+        caption: "Split one invoice across any tender, then send the receipt by email or SMS.",
+      },
+      {
+        src: posStoreMenu,
+        label: "Store menu",
+        alt: "Side menu with invoices, cash drawer, gift certificate, cashier, card reader, locations, settings and dark mode.",
+        caption: "Cash drawer, card reader, locations and settings, one tap from the till.",
+      },
+    ],
     caseStudy: {
       problem:
         "Store staff needed to take any kind of payment, including several at once on one invoice, from a phone or tablet at the counter or on the shop floor.",
@@ -125,6 +160,38 @@ export const projects: Project[] = [
     ],
     tags: ["React Native", "TypeScript", "React Query", "Google Maps", "Stripe Terminal", "Sentry"],
     featured: true,
+    screens: [
+      {
+        src: driverRoutes,
+        label: "Routes",
+        alt: "This week's routes as cards, each with date, truck, stops, orders, delivered count and a progress bar.",
+        caption: "The driver's week at a glance, with progress for every route.",
+      },
+      {
+        src: driverLoadSheet,
+        label: "Load sheet",
+        alt: "Load sheet checklist with weights per product and a '4 of 10 items picked' progress bar.",
+        caption: "Tick items off while loading the truck. The sheet can also be printed.",
+      },
+      {
+        src: driverInspection,
+        label: "Inspection",
+        alt: "Daily vehicle inspection, step 1 of 6: tyres and wheels checklist with optional tyre pressure fields.",
+        caption: "A six-step vehicle inspection before the route can start.",
+      },
+      {
+        src: driverRouteMap,
+        label: "Route map",
+        alt: "Map with the route drawn through numbered stops next to the ordered list of customers and a Start Delivery button.",
+        caption: "The whole route on a map, in stop order.",
+      },
+      {
+        src: driverDeliveryStop,
+        label: "Delivery stop",
+        alt: "Stop 1 of 9: navigation on the map, customer details with a call button, order items and a Deliver button.",
+        caption: "One stop at a time: navigate, call the customer, check the items, deliver.",
+      },
+    ],
     caseStudy: {
       problem:
         "Drivers run long, multi-stop routes with paperwork at every stage. The app had to guide them step by step, survive crashes and phone restarts, and still take payments on the doorstep.",
