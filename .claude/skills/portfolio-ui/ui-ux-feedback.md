@@ -4,6 +4,19 @@ The owner's feedback on the site, newest first. Read it before design work; add 
 
 **Adding an entry:** record what the owner said (quoted or closely paraphrased), what changed, and a status: `open`, `done, awaiting review`, `approved` or `rejected`. Only the owner approves. Keep rejected ideas so they aren't proposed again. Put an agent's own ideas under "Suggestions", never under feedback.
 
+## 2026-12-17: Sharper app screenshots
+
+**Owner said**
+
+- "The recent images should be good quality. check and update if needed"
+
+**Changed** (status: done, awaiting review)
+
+- Found: sources had been scaled to 1920px and the largest served size was 1600px, so retina screens (which need ~1900px for the ~944px gallery) upscaled them and small UI text looked soft
+- Sources restored to the original 2560px, losslessly recompressed (smaller than before)
+- Served sizes now 640–2560px at quality 85 (AVIF/WebP), with `sizes` matching the real gallery width. Largest files 110–340 KB; only the screen in view loads
+- "Open full size" now opens the 2560px original
+
 ## 2026-12-17: Light grey page background
 
 **Owner said**

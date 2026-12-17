@@ -93,7 +93,7 @@ The site's signature feature: press play and a request moves through the archite
 
 - Only screens with example data. Before adding one, look for real names, emails, phone numbers or client logos, and leave it out if you find any.
 - Order them as a user moves through the app; one short label and one caption each, plus real alt text.
-- Keep one aspect ratio per gallery (the frame and arrow overlay assume 16:10). Scale sources to 1920px wide; Astro makes the AVIF/WebP sizes.
+- Keep one aspect ratio per gallery (the frame and arrow overlay assume 16:10). Keep sources at full resolution (2560px), only recompressed losslessly: the gallery is ~944px wide, so retina screens need ~1900px. `ScreenGallery` serves AVIF/WebP from 640 to 2560px at quality 85; UI text blurs at lower settings.
 
 ## Micro-interactions
 

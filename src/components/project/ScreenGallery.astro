@@ -50,8 +50,9 @@ const { screens, name, eager = true } = Astro.props;
               src={s.src}
               alt={s.alt}
               formats={["avif", "webp"]}
-              widths={[480, 800, 1200, 1600]}
-              sizes="(min-width: 1024px) 960px, 100vw"
+              widths={[640, 960, 1280, 1920, 2560]}
+              sizes="(min-width: 1024px) 944px, calc(100vw - 2.5rem)"
+              quality={85}
               loading={eager && i === 0 ? "eager" : "lazy"}
               class="block w-full h-auto rounded-[0.9rem] bg-white"
             />
