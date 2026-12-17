@@ -19,7 +19,7 @@ for (const flow of flows)
       if (!labels.has(name)) throw new Error(`Flow "${flow.title}" refers to unknown node "${name}"`);
 ---
 
-<system-explorer class="block rounded-2xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-[#131d33] p-4 sm:p-6">
+<system-explorer class="block rounded-2xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-[#131d33] p-4 sm:p-6">
   <ArchitectureDiagram layers={layers} />
 
   <div class="controls mt-6 flex flex-wrap items-center gap-3 border-t border-gray-200 dark:border-slate-700 pt-5" data-controls hidden>
@@ -27,6 +27,15 @@ for (const flow of flows)
       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path data-play-icon d="M7 4v16l13-8z" /></svg>
       <span data-play-label>Play</span>
     </button>
+    <!-- Phones: the step list is hidden, so step through from here. -->
+    <div class="step-nav" role="group" aria-label="Step through">
+      <button type="button" class="step-nav-btn" data-prev aria-label="Previous step">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+      </button>
+      <button type="button" class="step-nav-btn" data-next aria-label="Next step">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+      </button>
+    </div>
     {flows.length > 1 && (
       <div class="flex flex-wrap gap-1" role="group" aria-label="Choose a flow">
         {flows.map((flow, i) => (
@@ -140,6 +149,36 @@ for (const flow of flows)
     display: none;
   }
 
+  .step-nav {
+    display: none;
+  }
+
+  .step-nav-btn {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    background: var(--color-bg);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  }
+
+  .step-nav-btn:hover:not(:disabled) {
+    border-color: var(--color-border-hover);
+  }
+
+  .step-nav-btn:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  .step-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
   /* Wide screens show diagram and steps together, so this is for screen readers only. */
   .now {
     position: absolute;
@@ -161,6 +200,11 @@ for (const flow of flows)
       border-bottom: 1px solid var(--color-border);
     }
 
+    .step-nav {
+      display: flex;
+      gap: 0.5rem;
+    }
+
     .now:not(:empty) {
       position: static;
       width: 100%;
@@ -169,6 +213,12 @@ for (const flow of flows)
       font-size: 0.875rem;
       line-height: 1.4;
       color: var(--color-text);
+    }
+
+    /* The bar above shows the current step, so the full list would repeat it.
+       Only once the script runs: without it the list is the whole explanation. */
+    :global(system-explorer[data-ready]) [data-flow] {
+      display: none;
     }
   }
 </style>
@@ -200,7 +250,10 @@ for (const flow of flows)
       this.tabs = [...this.querySelectorAll<HTMLButtonElement>("[data-flow-tab]")];
 
       this.querySelector<HTMLElement>("[data-controls]")!.hidden = false;
+      this.setAttribute("data-ready", "");
       this.querySelector("[data-play]")!.addEventListener("click", () => this.toggle());
+      this.querySelector("[data-prev]")!.addEventListener("click", () => this.go(this.step - 1));
+      this.querySelector("[data-next]")!.addEventListener("click", () => this.go(this.step + 1));
       this.tabs.forEach((tab, i) => tab.addEventListener("click", () => this.selectFlow(i)));
       this.flows.forEach((flow) =>
         flow.querySelectorAll("[data-step]").forEach((s, i) =>
@@ -234,6 +287,14 @@ for (const flow of flows)
       this.flow = index;
       this.flows.forEach((f, i) => (f.hidden = i !== index));
       this.tabs.forEach((t, i) => t.setAttribute("aria-pressed", String(i === index)));
+      this.idle();
+      this.syncNav();
+    }
+
+    private go(index: number) {
+      if (index < 0 || index >= this.steps.length) return;
+      this.setPlaying(false);
+      this.show(index);
     }
 
     private toggle() {
@@ -254,6 +315,19 @@ for (const flow of flows)
       const atEnd = !on && this.step >= 0 && this.step === this.steps.length - 1;
       this.querySelector("[data-play-label]")!.textContent = on ? "Pause" : atEnd ? "Replay" : "Play";
       this.querySelector("[data-play-icon]")!.setAttribute("d", on ? ICON.pause : ICON.play);
+      this.syncNav();
+    }
+
+    private syncNav() {
+      this.querySelector<HTMLButtonElement>("[data-prev]")!.disabled = this.step <= 0;
+      this.querySelector<HTMLButtonElement>("[data-next]")!.disabled = this.step >= this.steps.length - 1;
+    }
+
+    /** Idle: name the flow, so the bar is never empty on phones. */
+    private idle() {
+      // With tabs the selected tab already names the flow.
+      const title = this.tabs.length ? "" : `${this.flows[this.flow].querySelector("h3")!.textContent!.trim()} · `;
+      this.querySelector("[data-now]")!.textContent = `${title}${this.steps.length} steps`;
     }
 
     private clearTimers() {
@@ -269,8 +343,9 @@ for (const flow of flows)
       this.packet.getAnimations().forEach((a) => a.cancel());
       this.trace.removeAttribute("d");
       this.stage.removeAttribute("data-tracing");
-      this.querySelector("[data-now]")!.textContent = "";
       this.step = -1;
+      this.idle();
+      this.syncNav();
     }
 
     private show(index: number) {
@@ -283,8 +358,9 @@ for (const flow of flows)
       const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       el.setAttribute("aria-current", "step");
+      this.syncNav();
       this.stage.setAttribute("data-tracing", "");
-      this.querySelector("[data-now]")!.textContent = `${index + 1}. ${text}`;
+      this.querySelector("[data-now]")!.textContent = `Step ${index + 1} of ${this.steps.length}. ${text}`;
 
       // Nodes light up as the packet reaches them.
       const light = (name: string) => this.nodes.get(name)!.setAttribute("data-active", "");

@@ -7,7 +7,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "resume:pdf": "\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf=public/Thirunavukkarasu_E.pdf http://localhost:4321/resume"
+    "resume:pdf": "\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf=public/Thirunavukkarasu_E.pdf http://localhost:4321/resume",
+    "og:image": "\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --headless=new --disable-gpu --hide-scrollbars --virtual-time-budget=6000 --window-size=1200,630 --screenshot=public/og-image.png http://localhost:4321/og-image"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

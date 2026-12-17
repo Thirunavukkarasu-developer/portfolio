@@ -29,6 +29,17 @@ export interface Decision {
   why: string;
 }
 
+/** A product screenshot. Use example data only, never a client's real records. */
+export interface Screen {
+  src: ImageMetadata;
+  /** Short tab label, e.g. "Payment". */
+  label: string;
+  /** What the screen shows, for screen readers. */
+  alt: string;
+  /** One line under the screen: what the user does here. */
+  caption: string;
+}
+
 export interface CaseStudy {
   /** One-line problem statement: what the business needed. */
   problem: string;
@@ -58,6 +69,8 @@ export interface Project {
   githubUrl?: string;
   featured?: boolean;
   caseStudy?: CaseStudy;
+  /** Screenshots in the order a user moves through the app. */
+  screens?: Screen[];
 }
 
 export interface Experience {

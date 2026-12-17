@@ -4,6 +4,68 @@ The owner's feedback on the site, newest first. Read it before design work; add 
 
 **Adding an entry:** record what the owner said (quoted or closely paraphrased), what changed, and a status: `open`, `done, awaiting review`, `approved` or `rejected`. Only the owner approves. Keep rejected ideas so they aren't proposed again. Put an agent's own ideas under "Suggestions", never under feedback.
 
+## 2026-12-17: Sharper app screenshots
+
+**Owner said**
+
+- "The recent images should be good quality. check and update if needed"
+
+**Changed** (status: done, awaiting review)
+
+- Found: sources had been scaled to 1920px and the largest served size was 1600px, so retina screens (which need ~1900px for the ~944px gallery) upscaled them and small UI text looked soft
+- Sources restored to the original 2560px, losslessly recompressed (smaller than before)
+- Served sizes now 640–2560px at quality 85 (AVIF/WebP), with `sizes` matching the real gallery width. Largest files 110–340 KB; only the screen in view loads
+- "Open full size" now opens the 2560px original
+
+## 2026-12-17: Light grey page background
+
+**Owner said**
+
+- "Use body bg #f5f5f7 for better content view"
+
+**Changed** (status: done, awaiting review)
+
+- Light mode: body is now #f5f5f7 (new `--color-page` token); `--color-bg` stays white as the surface colour for buttons, the hero phone and diagram nodes. Dark mode unchanged
+- Panels that were transparent or `gray-50` are now white so they stand out: capability cards and the "Currently" panel, contact panel, system explorer, case study problem/role and decision cards, the /projects footer panel and the /contact panel
+- Scrolled nav and the background pattern's wire nodes match the new grey
+
+## 2026-12-17: App screens on the home page
+
+**Owner said**
+
+- "Inside the app looks ok, but I needed for home page. HR or clients mostly land in home page."
+
+**Changed** (status: done, awaiting review)
+
+- Home: new "Apps I've shipped" section straight after the hero (`home/AppShowcase.astro`). A Mobile POS / Driver app switch (tabs with arrow-key support), then the same screen gallery as the case studies, plus a "How it's built" link to each case study. Without JavaScript both apps are shown one after the other
+- Home screens load lazily, so the hero stays the first thing to load
+- Section order is now hero → apps → case studies → follow a payment → …
+
+## 2026-12-17: Real app screenshots in case studies
+
+**Owner said**
+
+- "Can you check the screenshots in below folder and try to showcase on my portfolio for better ui ux" (the Play Store screenshot folders for the POS and driver apps)
+
+**Changed** (status: done, awaiting review)
+
+- New "Inside the app" section near the top of the Mobile POS and Driver App case studies: screens in a tablet frame, in the order people use them, with numbered tabs (styled like the flow chips), previous/next arrows from `sm` up, swipe on phones and arrow keys. Click a screen to open it full size. Without JavaScript it is a plain swipeable strip
+- POS: catalogue, order, payment, store menu. Driver: routes, load sheet, inspection, route map, delivery stop. Only example-data screens were used. Left out: Invoice History, Invoice Details and Search Customer (a real colleague's name, email and phone), the login screen (client logo only) and the `Screenshot_*` files (Android home screen)
+- Sources are scaled to 1920px in `src/assets/screens/<slug>/`; Astro serves AVIF/WebP at 480–1600px
+- To confirm: captions describe what each screen shows; check they match how the apps are really used. Also confirm the client is fine with the product UI being shown
+
+## 2026-12-16: Social preview image and shorter mobile explorer
+
+**Owner said**
+
+- Picked two of the proposed improvements: "Go ahead with the social preview image and shorter mobile explorer"
+
+**Changed** (status: done, awaiting review)
+
+- Social preview: `public/og-image.png` (1200×630), made from `src/pages/og-image.astro` with `npm run og:image` while the dev server runs. It reuses the real hero demo, so re-export after changing the hero. `og:image` and `twitter:image` now point at it, with alt text; blog posts are `og:type` article
+- System explorer on phones: the step list is hidden (only when JavaScript runs), because the sticky bar already shows the current step. Previous and next buttons and a "Step 2 of 5" readout replace it. About 550px shorter on the home page; desktop unchanged
+- Home explorer intro: "pick any step" became "step through it", which fits both layouts
+
 ## 2026-12-16: Senior UI/UX review
 
 **Owner said**
@@ -17,7 +79,7 @@ The owner's feedback on the site, newest first. Read it before design work; add 
 - Project card flow chips: the arrow now sits before each chip, so a wrapped row no longer ends in a dangling arrow
 - "What I build": the near-black experience slab became a quiet bordered panel with a "Currently" label, the only heavy block on the light page. Stack lines are grey, so blue keeps meaning link or traced path
 
-
+## 2026-12-12: Show that I develop with AI
 
 **Owner said**
 
@@ -75,7 +137,10 @@ The owner's feedback on the site, newest first. Read it before design work; add 
 
 ## Suggestions (from agents, not yet requested)
 
-- Social share image: `og:image` and `twitter:image` in `BaseHead.astro` point to profile pages, not image files, so link previews have no picture.
+- A summary box (role, team, timeline, result) at the top of each case study (needs facts from the owner)
+- Trust signals: one or two real quotes, plus timezone overlap near the contact panel
+- Pin 2–3 posts in the home writing list so the newest off-topic post isn't first
+- Optional: a /uses page; a ⌘K command menu
 
 ## Entry template
 

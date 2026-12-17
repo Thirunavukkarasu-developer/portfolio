@@ -1,0 +1,146 @@
+---
+// Product screenshots in a tablet frame, in the order a user moves through the app.
+// Without JavaScript it is a swipeable, scrollable strip; the script adds the
+// numbered tabs, previous/next buttons and arrow-key support.
+import { Picture } from "astro:assets";
+import type { Screen } from "@/data/portfolio";
+
+interface Props {
+  screens: Screen[];
+  /** Used in the region label. */
+  name: string;
+  /** Load the first screen straight away. Turn off below the fold. */
+  eager?: boolean;
+}
+
+const { screens, name, eager = true } = Astro.props;
+---
+
+<screen-gallery class="block">
+  <ol class="mb-4 flex flex-wrap items-center gap-1.5 text-xs" data-tabs hidden>
+    {screens.map((s, i) => (
+      <li class="inline-flex items-center gap-1.5">
+        {i > 0 && <span class="text-gray-400 dark:text-slate-500" aria-hidden="true">→</span>}
+        <button type="button" class="inline-flex items-center gap-1.5 rounded-md border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 py-1 text-gray-700 dark:text-gray-300 transition-colors duration-150 hover:border-blue-300 dark:hover:border-blue-700 aria-[current=true]:border-blue-500 aria-[current=true]:bg-blue-50 aria-[current=true]:text-blue-700 dark:aria-[current=true]:border-blue-400 dark:aria-[current=true]:bg-blue-950/50 dark:aria-[current=true]:text-blue-300" data-tab={i} aria-current={i === 0 ? "true" : undefined}>
+          <span class="font-mono text-[10px] opacity-70">{i + 1}</span>
+          {s.label}
+        </button>
+      </li>
+    ))}
+  </ol>
+
+  <div class="relative">
+    <div
+      class="screen-track flex snap-x snap-mandatory overflow-x-auto"
+      data-track
+      tabindex="0"
+      role="region"
+      aria-label={`${name} screens. Use the arrow keys to move between them.`}
+    >
+      {screens.map((s, i) => (
+        <figure class="w-full shrink-0 snap-center px-0.5" data-screen aria-label={`${i + 1} of ${screens.length}: ${s.label}`}>
+          <a
+            href={s.src.src}
+            target="_blank"
+            rel="noopener"
+            class="block rounded-[1.4rem] bg-slate-900 dark:bg-slate-950 p-1.5 sm:p-2.5 ring-1 ring-slate-900/10 dark:ring-slate-700 shadow-xl shadow-slate-900/10 dark:shadow-black/30"
+            title="Open full size"
+          >
+            <Picture
+              src={s.src}
+              alt={s.alt}
+              formats={["avif", "webp"]}
+              widths={[640, 960, 1280, 1920, 2560]}
+              sizes="(min-width: 1024px) 944px, calc(100vw - 2.5rem)"
+              quality={85}
+              loading={eager && i === 0 ? "eager" : "lazy"}
+              class="block w-full h-auto rounded-[0.9rem] bg-white"
+            />
+          </a>
+          <figcaption class="mt-4 flex items-baseline gap-3 text-sm text-gray-600 dark:text-gray-400">
+            <span class="font-mono text-xs text-gray-500 dark:text-gray-500 shrink-0">{String(i + 1).padStart(2, "0")}</span>
+            <span><strong class="font-semibold text-gray-900 dark:text-white">{s.label}.</strong> {s.caption}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <!-- Arrows centred on the frame (16:10), not on frame + caption. -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 aspect-[16/10] flex items-center justify-between">
+      <button type="button" class="screen-arrow pointer-events-auto h-10 w-10 items-center justify-center rounded-full border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-700 dark:text-gray-300 shadow-md transition duration-150 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-300 dark:hover:border-blue-700 disabled:opacity-0 disabled:pointer-events-none -translate-x-1/2" data-prev aria-label="Previous screen" hidden>
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+      </button>
+      <button type="button" class="screen-arrow pointer-events-auto h-10 w-10 items-center justify-center rounded-full border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-700 dark:text-gray-300 shadow-md transition duration-150 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-300 dark:hover:border-blue-700 disabled:opacity-0 disabled:pointer-events-none translate-x-1/2" data-next aria-label="Next screen" hidden>
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+      </button>
+    </div>
+  </div>
+</screen-gallery>
+
+<style>
+  /* Once the script runs, the tabs and arrows do the navigating. */
+  screen-gallery[data-ready] .screen-track { scrollbar-width: none; }
+  screen-gallery[data-ready] .screen-track::-webkit-scrollbar { display: none; }
+  .screen-track:focus-visible { outline-offset: 4px; }
+  /* Phones swipe; arrows from sm up. */
+  .screen-arrow { display: none; }
+  @media (min-width: 40rem) {
+    screen-gallery[data-ready] .screen-arrow { display: inline-flex; }
+  }
+</style>
+
+<script>
+  class ScreenGallery extends HTMLElement {
+    connectedCallback() {
+      const track = this.querySelector<HTMLElement>("[data-track]")!;
+      const screens = [...this.querySelectorAll<HTMLElement>("[data-screen]")];
+      const tabs = [...this.querySelectorAll<HTMLButtonElement>("[data-tab]")];
+      const prev = this.querySelector<HTMLButtonElement>("[data-prev]")!;
+      const next = this.querySelector<HTMLButtonElement>("[data-next]")!;
+      if (screens.length < 2) return;
+
+      this.querySelector<HTMLElement>("[data-tabs]")!.hidden = false;
+      prev.hidden = next.hidden = false;
+      this.dataset.ready = "";
+
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+      let current = 0;
+
+      const show = (i: number) => {
+        current = i;
+        tabs.forEach((t, n) => t.setAttribute("aria-current", String(n === i)));
+        prev.disabled = i === 0;
+        next.disabled = i === screens.length - 1;
+      };
+      const go = (i: number) => {
+        i = Math.max(0, Math.min(screens.length - 1, i));
+        track.scrollTo({ left: screens[i].offsetLeft - track.offsetLeft, behavior: reduce.matches ? "auto" : "smooth" });
+        show(i);
+      };
+
+      tabs.forEach((t, i) => t.addEventListener("click", () => go(i)));
+      prev.addEventListener("click", () => go(current - 1));
+      next.addEventListener("click", () => go(current + 1));
+      track.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); go(current - 1); }
+      });
+
+      // Keep tabs in step with swipes.
+      let frame = 0;
+      track.addEventListener("scroll", () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          // Only settle on a screen once the scroll rests on it, so the tabs
+          // don't flick through every screen during a smooth scroll.
+          const pos = track.scrollLeft / track.clientWidth;
+          const i = Math.round(pos);
+          if (Math.abs(pos - i) < 0.02 && i !== current) show(i);
+        });
+      }, { passive: true });
+
+      show(0);
+    }
+  }
+  customElements.define("screen-gallery", ScreenGallery);
+</script>

@@ -32,11 +32,14 @@ The owner wants HR and clients to know they develop with AI. Message: AI speeds 
 | Hero: 3D checkout demo | `src/components/home/HeroDemo.astro` |
 | Home background pattern | `src/components/home/SystemPattern.astro` |
 | Playable architecture diagram | `src/components/project/SystemExplorer.astro` (player), `ArchitectureDiagram.astro` (boxes) |
+| Home "Apps I've shipped" (screens, right after the hero) | `src/components/home/AppShowcase.astro`, shows every project with `screens` |
+| Case study screenshots ("Inside the app") | `src/components/project/ScreenGallery.astro`, images in `src/assets/screens/<slug>/`, listed in `screens` in `projects.ts` |
 | Project card (home and /projects) | `src/components/project/ProjectCard.astro` |
 | Nav and theme toggle (React island) | `src/components/layout/NavBar.tsx` |
 | Theme set before first paint | inline script in `src/layouts/Layout.astro` |
 | Blog posts | `src/content/blogs/*.md` |
 | Printable resume | `src/pages/resume.astro`, exported to `public/Thirunavukkarasu_E.pdf` |
+| Social preview image | `src/pages/og-image.astro`, exported to `public/og-image.png` with `npm run og:image` (reuses the hero demo, so re-export after hero changes) |
 
 Never invent metrics, clients or dates. Take facts from `src/data/portfolio/`; ask when one is missing.
 
@@ -52,6 +55,7 @@ Never invent metrics, clients or dates. Take facts from `src/data/portfolio/`; a
 ## Visual rules
 
 - **Colour:** one accent, blue (`blue-600` light, `blue-400` dark), on neutrals. Green is only for the availability badge. Use `slate` for dark borders and surfaces.
+- **Page and surfaces (light):** the body is `--color-page` (#f5f5f7); cards and panels sit on it in white (`bg-white`, or `--color-bg` in CSS) with a `gray-200` border. Don't put `bg-gray-50`/`gray-100` panels straight on the page: they vanish into it. Dark mode uses slate-900 for both.
 - **Both themes:** every colour needs a dark value. Dark mode is the `.dark` class on `<html>`.
 - **Type:** Host Grotesk (`--font-display`) for `h1`, `h2` and large numbers; Roboto for everything else; Roboto Mono only for small metadata. The resume stays all Roboto to match its PDF. One blue phrase (`.gradient-text`) in a page's `h1`; section `h2`s stay a single colour, in sentence case.
 - **Layout:** `max-w-5xl mx-auto px-5 sm:px-6 lg:px-8`. Sections are `space-y-24 md:space-y-28` apart. Cards `rounded-2xl`, buttons `rounded-lg`.
@@ -83,7 +87,13 @@ The site's signature feature: press play and a request moves through the archite
 - It never autoplays. Without JavaScript it stays a full diagram and numbered list.
 - Node kinds are shown by icon. Blue means "on the traced path" and nothing else.
 - Node cards must stay opaque, because the line runs behind them.
-- On phones the controls stick to the bottom of the screen. Sticky breaks if an ancestor gets `overflow: hidden`.
+- On phones the controls stick to the bottom of the screen and show the current step, with previous and next buttons, so the step list is hidden there once the script runs. Sticky breaks if an ancestor gets `overflow: hidden`.
+
+## Screenshots
+
+- Only screens with example data. Before adding one, look for real names, emails, phone numbers or client logos, and leave it out if you find any.
+- Order them as a user moves through the app; one short label and one caption each, plus real alt text.
+- Keep one aspect ratio per gallery (the frame and arrow overlay assume 16:10). Keep sources at full resolution (2560px), only recompressed losslessly: the gallery is ~944px wide, so retina screens need ~1900px. `ScreenGallery` serves AVIF/WebP from 640 to 2560px at quality 85; UI text blurs at lower settings.
 
 ## Micro-interactions
 
