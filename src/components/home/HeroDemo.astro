@@ -2,6 +2,11 @@
 // The headline as an object: a working checkout screen with the API and the
 // database stacked behind it. Paying sends a request back through the layers.
 // Made-up shop and data; nothing here calls a server.
+interface Props {
+  /** First-visit nudge to press Pay. Off for the social preview image. */
+  hint?: boolean;
+}
+const { hint = true } = Astro.props;
 const items = [
   { name: "Flat white", price: 450, qty: 2 },
   { name: "Almond croissant", price: 380, qty: 1 },
@@ -14,7 +19,7 @@ const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
 ---
 
-<hero-demo class="scene">
+<hero-demo class="scene" data-hint={hint ? "" : undefined}>
   <div class="stack" data-stack>
     <div class="plane plane-db" data-plane="db" aria-hidden="true">
       <div class="strip">
@@ -59,6 +64,7 @@ const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
       </ul>
 
       <div class="app-foot">
+        <p class="nudge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m0 0l-5-5m5 5l5-5" /></svg><span>Try it: <span class="touch">tap</span><span class="mouse">click</span> Pay</span></p>
         <p class="reader"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18" /></svg>Card reader ready</p>
         <p class="total"><span>Total</span><strong data-total>{money(total)}</strong></p>
         <button type="button" class="pay" data-pay><span data-pay-label>Pay {money(total)}</span></button>
@@ -343,6 +349,87 @@ const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
     color: var(--color-text-muted);
   }
 
+  /* First visit: the reader line becomes a hint and the Pay button pulses,
+     until the visitor pays once (remembered in localStorage). */
+  .nudge {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 4px 11px 4px 8px;
+    border-radius: 999px;
+    background: #eff6ff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #1d4ed8;
+  }
+
+  :global(.dark) .nudge {
+    background: rgb(59 130 246 / 0.18);
+    color: #93c5fd;
+  }
+
+  .nudge svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    animation: nudge-arrow 1.4s ease-in-out infinite;
+  }
+
+  .nudge .mouse {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nudge .touch {
+      display: none;
+    }
+
+    .nudge .mouse {
+      display: inline;
+    }
+  }
+
+  .scene.is-fresh .nudge {
+    display: flex;
+    margin-top: 4px;
+  }
+
+  .scene.is-fresh .reader {
+    display: none;
+  }
+
+  /* A light sweeps across the button; it stays inside it, so it never reads as a stray border. */
+  .scene.is-fresh .pay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.38) 50%, transparent 70%);
+    transform: translateX(-100%);
+    pointer-events: none;
+    animation: nudge-sweep 2.6s ease-in-out 1.2s infinite;
+  }
+
+  @keyframes nudge-arrow {
+    0%,
+    100% {
+      transform: translateY(-1.5px);
+    }
+    50% {
+      transform: translateY(1.5px);
+    }
+  }
+
+  @keyframes nudge-sweep {
+    0% {
+      transform: translateX(-100%);
+    }
+    45%,
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
   .reader svg {
     width: 14px;
     height: 14px;
@@ -376,6 +463,8 @@ const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
   }
 
   .pay {
+    position: relative;
+    overflow: hidden;
     background: #2563eb;
     color: #fff;
   }
@@ -394,7 +483,7 @@ const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
     cursor: default;
   }
 
-  /* Approval floods up from the pay button. */
+  /* Approval opens up from the pay button, on the card's own colour with a blue tick. */
   .receipt {
     position: absolute;
     inset: 0;
@@ -403,8 +492,8 @@ const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: #2563eb;
-    color: #fff;
+    background: inherit;
+    color: var(--color-text);
     clip-path: circle(0 at 50% 88%);
     visibility: hidden;
     transition: clip-path 0.55s cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s 0.55s;
@@ -417,6 +506,7 @@ const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
   }
 
   .receipt svg {
+    color: #2563eb;
     width: 76px;
     height: 76px;
     stroke: currentColor;
@@ -439,7 +529,12 @@ const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
     stroke-dashoffset: 0;
   }
 
+  :global(.dark) .receipt svg {
+    color: #60a5fa;
+  }
+
   .receipt-title {
+    color: var(--color-text-secondary);
     margin-top: 18px;
     font-weight: 500;
   }
@@ -455,8 +550,8 @@ const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
     position: absolute;
     inset: auto 20px 20px;
     width: auto;
-    background: #fff;
-    color: #1d4ed8;
+    background: color-mix(in srgb, var(--color-text) 7%, transparent);
+    color: var(--color-text);
   }
 
   .scene button:focus-visible {
@@ -494,29 +589,218 @@ const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
     }
   }
 
-  /* Phones: tighter stack so all three layers fit the width */
+  /* Phones: no room for depth, so the stack becomes a plain system diagram.
+     The checkout card sits on top and a wire runs from it down to the API and
+     database rows, which slide out from under the card on load. */
   @media (max-width: 40rem) {
     .scene {
-      --w: 226px;
-      --h: 470px;
-      --gap: 38px;
-      --depth: 56px;
-      padding-top: 40px;
+      height: auto;
+      padding-top: 0;
+      perspective: none;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column-reverse; /* app, then API, then database */
+      width: 100%;
+      max-width: 28rem;
+      height: auto;
+      margin-inline: 0; /* line up with the text above */
+      transform: none;
+      transform-style: flat;
+      animation: none;
+    }
+
+    .plane {
+      position: relative;
+      inset: auto;
+      transform: none;
+      transition: box-shadow 0.3s ease;
+    }
+
+    /* Room between the last cart line and the hint or reader line */
+    .app-foot {
+      margin-top: 16px;
     }
 
     .plane-app {
-      padding-inline: 16px;
+      z-index: 2;
+      border-radius: 24px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 18px 40px -18px rgb(15 23 42 / 0.3);
     }
 
-    /* Not enough room for log text: the name runs up the edge instead */
-    .rows {
-      display: none;
+    /* Neutral rows, like the explorer's node cards: blue only marks where
+       the request is, so it is the one thing that stands out. */
+    .plane-api,
+    .plane-db {
+      z-index: 1;
+      height: 52px;
+      margin-top: 26px;
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      background: var(--color-bg);
+      color: var(--color-text);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    :global(.dark) .plane-api,
+    :global(.dark) .plane-db {
+      border-color: #334155;
+      background: #0f172a;
+      box-shadow: none;
+    }
+
+    .plane.is-busy,
+    :global(.dark) .plane.is-busy {
+      border-color: #3b82f6;
+      background: color-mix(in srgb, #3b82f6 8%, var(--color-bg));
+      box-shadow: 0 0 0 3px rgb(59 130 246 / 0.18);
+    }
+
+    /* The wire into each row, from the layer above */
+    .plane-api::before,
+    .plane-db::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 100%;
+      width: 2px;
+      height: 26px;
+      margin-left: -1px;
+      background: var(--color-border);
+    }
+
+    /* A faint pulse runs down each wire, like the wires in the background */
+    .plane-api::after,
+    .plane-db::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 20px);
+      width: 6px;
+      height: 6px;
+      margin-left: -3px;
+      border-radius: 50%;
+      background: #3b82f6;
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .plane-api::after,
+      .plane-db::after {
+        animation: wire-pulse 3.2s ease-in-out 1.6s infinite;
+      }
+
+      .plane-db::after {
+        animation-delay: 2.1s;
+      }
+
+      .plane-api {
+        animation: slide-out 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s backwards;
+      }
+
+      .plane-db {
+        animation: slide-out-far 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.55s backwards;
+      }
+    }
+
+    @keyframes wire-pulse {
+      0% {
+        opacity: 0;
+        transform: translateY(0);
+      }
+      10%,
+      18% {
+        opacity: 0.9;
+      }
+      28%,
+      100% {
+        opacity: 0;
+        transform: translateY(22px);
+      }
+    }
+
+    @keyframes slide-out {
+      from {
+        transform: translateY(-78px);
+      }
+    }
+
+    @keyframes slide-out-far {
+      from {
+        transform: translateY(-156px);
+      }
     }
 
     .strip {
-      inset: 30px 12px auto auto;
+      position: static;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       width: auto;
-      writing-mode: vertical-rl;
+      height: 100%;
+      padding-inline: 18px;
+    }
+
+    .plane-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9375rem;
+    }
+
+    /* Status light; brightens while the layer is working */
+    .plane-name::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.45;
+      transition: opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .plane.is-busy .plane-name::before {
+      opacity: 1;
+      background: #3b82f6;
+      box-shadow: 0 0 0 4px rgb(59 130 246 / 0.2);
+    }
+
+
+
+    /* Only the newest line, on the same row as the name */
+    .rows {
+      height: auto;
+      margin: 0;
+      font-size: 12px;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    .rows :global(li) {
+      gap: 10px;
+      padding: 0;
+      border: 0;
+    }
+
+    .rows :global(li) {
+      color: var(--color-text-secondary);
+    }
+
+    .rows :global(li span) {
+      opacity: 0.75;
+    }
+
+    .rows :global(li:not(:first-child)) {
+      display: none;
+    }
+
+    .request {
+      z-index: 3;
+      left: 0;
+      top: 0;
     }
   }
 </style>
@@ -537,6 +821,16 @@ const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
       this.$("[data-pay]").addEventListener("click", () => this.pay());
       this.$("[data-again]").addEventListener("click", () => this.again());
       this.followPointer();
+      this.nudge();
+    }
+
+    /** Until the visitor has paid once, point them at the Pay button. */
+    private nudge() {
+      if (!this.hasAttribute("data-hint")) return;
+      try {
+        if (localStorage.getItem("hero-demo-paid")) return;
+      } catch {}
+      this.classList.add("is-fresh");
     }
 
     private get total() {
@@ -566,6 +860,10 @@ const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
     private async pay() {
       if (this.busy) return;
       this.busy = true;
+      this.classList.remove("is-fresh");
+      try {
+        localStorage.setItem("hero-demo-paid", "1");
+      } catch {}
       const total = this.total;
       const pay = this.$<HTMLButtonElement>("[data-pay]");
       pay.disabled = true;
@@ -623,6 +921,7 @@ const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
     /** Fly the request from one layer to another, through the gap between them. */
     private async travel(from: number, to: number) {
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (matchMedia("(max-width: 40rem)").matches) return this.travelDown(from, to);
       const style = getComputedStyle(this);
       const gap = parseFloat(style.getPropertyValue("--gap"));
       const depth = parseFloat(style.getPropertyValue("--depth"));
@@ -636,6 +935,24 @@ const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
           { transform: at(to), opacity: 0 },
         ],
         { duration: 480, easing: "cubic-bezier(0.5, 0, 0.3, 1)" },
+      ).finished;
+    }
+
+    /** Phones: the layers are rows under the card, so the request runs along the wire between them. */
+    private async travelDown(from: number, to: number) {
+      const box = this.$("[data-stack]").getBoundingClientRect();
+      const at = (z: number) => {
+        const r = this.$(z ? `[data-plane="${z === 1 ? "api" : "db"}"]` : "[data-pay]").getBoundingClientRect();
+        return `translate(${r.left + r.width / 2 - box.left}px, ${r.top + r.height / 2 - box.top}px)`;
+      };
+      await this.$("[data-request]").animate(
+        [
+          { transform: at(from), opacity: 0 },
+          { opacity: 1, offset: 0.15 },
+          { opacity: 1, offset: 0.85 },
+          { transform: at(to), opacity: 0 },
+        ],
+        { duration: 520, easing: "cubic-bezier(0.5, 0, 0.3, 1)" },
       ).finished;
     }
 
