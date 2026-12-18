@@ -69,6 +69,8 @@ The headline made into an object: "production apps, plus the backends behind the
 - On load the phone opens into its layers. Hovering "the backends behind them" pulls them further apart. Paying sends a request back through each layer, which logs a line.
 - The shop, prices and log lines are invented and marked "Demo". Keep it that way; never show client data.
 - Layout is driven by `--w`, `--gap` and `--depth` on `.scene`, set per breakpoint. After changing them, check 360, 390, 768, 1024, 1280 and 1440px: the database layer must not be cut off at rest.
+- Phones (≤640px) don't get the 3D stack: it becomes a flat diagram, the checkout card with a wire down to API and Database rows, each showing its newest log line. Rows are neutral and turn blue only while the request is in them; the approval screen stays on the card colour at every size (the owner found the all-blue version too much). The owner rejected a 3D stack squeezed onto phones; don't bring it back.
+- First visit: a "Try it: tap Pay" pill and a light sweep across Pay, until the visitor pays once (`hero-demo-paid` in localStorage). The social preview passes `hint={false}`.
 - The stack turns toward the pointer but holds still while the pointer is on the demo, so buttons don't move under it.
 
 ## Background pattern
