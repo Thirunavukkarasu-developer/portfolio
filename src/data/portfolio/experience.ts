@@ -5,7 +5,7 @@ export const experience: Experience[] = [
     company: "Kliotech",
     role: "Senior Full Stack Developer",
     // TODO(confirm): inferred from the Smart FDS dates on the old resume. Set the real start date.
-    period: "Jan 2025 – Present",
+    period: "Jan 2025 – Dec 2026",
     summary:
       "Built and maintained five production products for retail, delivery and dive-training clients: two React Native field apps, a React Native POS, a multi-tenant Node.js backend and an Angular SSR storefront.",
     highlights: [
