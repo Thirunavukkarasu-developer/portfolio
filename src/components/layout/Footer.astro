@@ -64,7 +64,8 @@
           &copy; {new Date().getFullYear()} Thirunavukkarasu
         </span>
         <a 
-          href="#top" 
+          href="#top"
+          data-back-to-top
           class="p-2 rounded-lg text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-300"
           aria-label="Back to top"
         >
@@ -81,3 +82,16 @@
     </div>
   </div>
 </footer>
+
+<script>
+  // Scroll to the top without leaving "#top" in the URL. Without JS, the
+  // link still jumps to <body id="top">.
+  document.querySelectorAll<HTMLAnchorElement>("[data-back-to-top]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      if (location.hash === "#top") history.replaceState(null, "", location.pathname + location.search);
+    });
+  });
+</script>

@@ -135,6 +135,14 @@ The owner's feedback on the site, newest first. Read it before design work; add 
 - Cleaner home page: single-colour section headings, writing as a list, contact as one panel, aligned project cards
 - Fixes found on the way: white flash when loading dark mode, grey box behind the dark nav, squeezed footer and fixed 2025 year, lagging card hovers on Blogs and Contact, hidden placeholder articles in the home page HTML, closed mobile menu reachable by keyboard
 
+## 2026-12-18: Footer back-to-top arrow did nothing
+
+**Owner said**
+- "My portfolio has up arrow on footer, but it doesn't work."
+
+**Changed** (status: done)
+- The link pointed at `#top`, but no element had that id. `<body>` now has `id="top"` (works without JS), and a small script in `Footer.astro` scrolls smoothly to the top (instantly with reduced motion) and keeps `#top` out of the URL.
+
 ## Suggestions (from agents, not yet requested)
 
 - A summary box (role, team, timeline, result) at the top of each case study (needs facts from the owner)

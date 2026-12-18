@@ -33,7 +33,7 @@ const { title, description, publishedDate, authors, tags } = Astro.props;
 		</script>
 		<BaseHead title={title} description={description} publishedDate={publishedDate} authors={authors} tags={tags} />
 	</head>
-	<body class="font-sans antialiased min-h-screen flex flex-col bg-(--color-page) text-gray-900 dark:text-gray-100 transition-colors duration-300">
+	<body id="top" class="font-sans antialiased min-h-screen flex flex-col bg-(--color-page) text-gray-900 dark:text-gray-100 transition-colors duration-300">
 		<Header />
 		<main class="flex-1 pt-20">
 			<slot />
