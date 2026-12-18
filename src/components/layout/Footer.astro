@@ -2,9 +2,9 @@
 
 ---
 
-<footer id="footer" class="w-full max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 mt-20 mb-12">
+<footer id="footer" class="w-full max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 mt-20 mb-24 md:mb-32">
   <div class="border-t border-gray-200 dark:border-gray-700 pt-10">
-    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="flex flex-col md:grid md:grid-cols-[1fr_auto_1fr] items-center gap-6">
       <!-- Left: Brand -->
       <div class="flex items-center gap-4">
         <a href="/" class="text-xl font-bold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-300">
@@ -59,7 +59,7 @@
       </div>
       
       <!-- Right: Copyright & Back to top -->
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-4 md:justify-self-end">
         <span class="text-sm text-gray-500 dark:text-gray-400">
           &copy; {new Date().getFullYear()} Thirunavukkarasu
         </span>
@@ -74,11 +74,6 @@
           </svg>
         </a>
       </div>
-    </div>
-    
-    <!-- Bottom: Colophon -->
-    <div class="mt-8 text-center text-sm text-gray-500 dark:text-gray-400">
-      <p>Built with <a href="https://astro.build" target="_blank" rel="noopener noreferrer" class="link-hover hover:text-gray-900 dark:hover:text-white">Astro</a> and <a href="https://tailwindcss.com" target="_blank" rel="noopener noreferrer" class="link-hover hover:text-gray-900 dark:hover:text-white">Tailwind CSS</a></p>
     </div>
   </div>
 </footer>

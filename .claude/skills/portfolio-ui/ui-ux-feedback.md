@@ -203,6 +203,14 @@ The owner's feedback on the site, newest first. Read it before design work; add 
 **Changed** (status: done)
 - The link pointed at `#top`, but no element had that id. `<body>` now has `id="top"` (works without JS), and a small script in `Footer.astro` scrolls smoothly to the top (instantly with reduced motion) and keeps `#top` out of the URL.
 
+## 2026-12-18: Footer colophon looked off-centre
+
+**Owner said**
+- "The bottom text seems not center (Built with Astro and Tailwind CSS), check it update or remove keep footer space."
+
+**Changed** (status: done)
+- The colophon was centred; the social icons above it were not (`justify-between` with uneven side blocks pushed them left). Removed the "Built with Astro and Tailwind CSS" line and made the footer row a `1fr auto 1fr` grid from `md` up so the icons sit at the true centre. Then, at the owner's request ("add space after the thiruna.com row, so the user feels they reached the bottom"), raised the bottom margin from `mb-12` to `mb-24 md:mb-32`.
+
 ## Suggestions (from agents, not yet requested)
 
 - A summary box (role, team, timeline, result) at the top of each case study (needs facts from the owner)
