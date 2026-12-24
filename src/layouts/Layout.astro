@@ -27,8 +27,7 @@ const { title, description, publishedDate, authors, tags } = Astro.props;
 		<script is:inline>
 			(() => {
 				const saved = localStorage.getItem("theme");
-				const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-				document.documentElement.classList.toggle("dark", dark);
+				document.documentElement.classList.toggle("dark", saved === "dark");
 			})();
 		</script>
 		<BaseHead title={title} description={description} publishedDate={publishedDate} authors={authors} tags={tags} />
