@@ -12,6 +12,7 @@ export const profile = {
   website: "thiruna.com",
   linkedin: "linkedin.com/in/thiruna-developer",
   github: "github.com/Thirunavukkarasu-developer",
+  upwork: "https://www.upwork.com/freelancers/~01e27682dfa5d780d5",
   summary:
     "Senior Full Stack Developer with 7+ years building production web, mobile and backend systems with React, React Native, Node.js and TypeScript. Shipped card-present payments (Stripe Terminal M2) in two React Native apps, built a multi-tenant Node.js messaging backend (email campaigns, Twilio SMS, Klaviyo sync), and led an Angular 9 → 17 SSR upgrade. Strong in system design, performance tuning, production debugging, observability and mobile app security.",
 };
